@@ -1,0 +1,18 @@
+UPDATE room_types
+SET description = CASE room_type
+    WHEN 'Standard Twin' THEN 'Modern Balinese-style room with natural wood accents, a mini living area, two separate single beds, and breakfast for two.'
+    WHEN 'Standard Double' THEN 'Modern Balinese-style room with natural wood accents, a mini living area, one large bed, and breakfast for two.'
+    WHEN 'Superior Double' THEN 'Comfortable room with a queen bed.'
+    WHEN 'Deluxe Double' THEN 'A more spacious room with extra comforts.'
+    WHEN 'Executive Double' THEN 'Extra comfort with more room to unwind.'
+    WHEN 'Junior Suite Double' THEN 'A suite with a separate seating area and a king bed.'
+    ELSE description
+END
+WHERE room_type IN (
+    'Standard Twin',
+    'Standard Double',
+    'Superior Double',
+    'Deluxe Double',
+    'Executive Double',
+    'Junior Suite Double'
+);

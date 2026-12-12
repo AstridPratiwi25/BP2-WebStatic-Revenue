@@ -51,12 +51,12 @@ CREATE TABLE IF NOT EXISTS room_types (
 );
 
 INSERT INTO room_types (room_type, description, max_guests, base_rate, inventory_count, is_active) VALUES
-    ('Standard Twin', 'Kamar praktis dan nyaman dengan dua tempat tidur single.', 2, 900000, 1, TRUE),
-    ('Standard Double', 'Kamar hangat dengan satu tempat tidur double.', 2, 1000000, 1, TRUE),
-    ('Superior Double', 'Ruang nyaman dengan tempat tidur queen.', 2, 1200000, 1, TRUE),
-    ('Deluxe Double', 'Kamar lebih lapang dengan kenyamanan ekstra.', 2, 1600000, 1, TRUE),
-    ('Executive Double', 'Kenyamanan ekstra dan ruang lebih lega.', 3, 2000000, 1, TRUE),
-    ('Junior Suite Double', 'Suite dengan area duduk dan tempat tidur king.', 3, 2500000, 1, TRUE)
+    ('Standard Twin', 'Modern Balinese-style room with natural wood accents, a mini living area, two separate single beds, and breakfast for two.', 2, 900000, 1, TRUE),
+    ('Standard Double', 'Modern Balinese-style room with natural wood accents, a mini living area, one large bed, and breakfast for two.', 2, 900000, 1, TRUE),
+    ('Superior Double', 'Comfortable room with a queen bed.', 2, 1200000, 1, TRUE),
+    ('Deluxe Double', 'A more spacious room with extra comforts.', 2, 1600000, 1, TRUE),
+    ('Executive Double', 'Extra comfort with more room to unwind.', 3, 2000000, 1, TRUE),
+    ('Junior Suite Double', 'A suite with a separate seating area and a king bed.', 3, 2500000, 1, TRUE)
 ON DUPLICATE KEY UPDATE room_type = VALUES(room_type);
 
 CREATE TABLE IF NOT EXISTS hotel_rooms (

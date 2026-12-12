@@ -6,7 +6,7 @@ try {
     require_once __DIR__ . '/../config/database.php';
 } catch (Throwable $error) {
     error_log($error->getMessage());
-    jsonResponse(503, ['error' => 'Database belum siap. Periksa konfigurasi koneksi dan migrasi.']);
+    jsonResponse(503, ['error' => 'The database is not ready. Check the connection configuration and migrations.']);
 }
 
 function parseApiDate(string $value): ?DateTimeImmutable
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     } catch (Throwable $error) {
         error_log($error->getMessage());
         if ($error instanceof PDOException || $error instanceof RuntimeException) {
-            jsonResponse(500, ['error' => 'Reservasi belum dapat dimuat.']);
+            jsonResponse(500, ['error' => 'Reservations could not be loaded.']);
         }
         throw $error;
     }
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PATCH') {
     $input = requestJson();
     $idText = (string) ($input['id'] ?? '');
     if (!preg_match('/^BK-(\d+)$/', $idText, $idMatch)) {
-        jsonResponse(422, ['error' => 'ID booking tidak valid.']);
+        jsonResponse(422, ['error' => 'The booking ID is invalid.']);
     }
     $id = (int) $idMatch[1];
     $guest = trim((string) ($input['guest'] ?? ''));
@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PATCH') {
         || mb_strlen($phone) > 40 || !in_array($channel, $allowedChannels, true)
         || !$checkIn || !$checkOut || $checkOut <= $checkIn || $rooms === false || $rooms < 1 || $rooms > 50
         || $guests === false || $guests < 1 || $guests > 20 || !$status) {
-        jsonResponse(422, ['error' => 'Periksa kembali data reservasi.']);
+        jsonResponse(422, ['error' => 'Check the reservation details.']);
     }
 
     try {
@@ -107,18 +107,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'PATCH') {
         $roomData = $roomQuery->fetch();
         if (!$roomData) {
             $pdo->rollBack();
-            jsonResponse(422, ['error' => 'Tipe kamar tidak ditemukan.']);
+            jsonResponse(422, ['error' => 'The room type was not found.']);
         }
         if ($guests > (int) $roomData['max_guests'] * $rooms) {
             $pdo->rollBack();
-            jsonResponse(422, ['error' => 'Jumlah tamu melebihi kapasitas kamar yang dipilih.']);
+            jsonResponse(422, ['error' => 'The number of guests exceeds the selected room capacity.']);
         }
         $currentQuery = $pdo->prepare('SELECT rooms, booking_status FROM reservations WHERE id = ? FOR UPDATE');
         $currentQuery->execute([$id]);
         $current = $currentQuery->fetch();
         if (!$current) {
             $pdo->rollBack();
-            jsonResponse(404, ['error' => 'Booking tidak ditemukan.']);
+            jsonResponse(404, ['error' => 'The booking was not found.']);
         }
         $reservesRoom = !in_array($status, ['Cancelled', 'No-show'], true);
         if ($reservesRoom) {
@@ -131,14 +131,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'PATCH') {
             $occupied = (int) $occupiedQuery->fetchColumn();
             if ($occupied + $rooms > (int) $roomData['inventory_count']) {
                 $pdo->rollBack();
-                jsonResponse(409, ['error' => 'Jumlah kamar melebihi inventaris yang tersedia pada tanggal tersebut.']);
+                jsonResponse(409, ['error' => 'The number of rooms exceeds availability for the selected dates.']);
             }
         }
         $nights = (int) $checkIn->diff($checkOut)->days;
         $rate = filter_var($input['rate'] ?? $roomData['base_rate'], FILTER_VALIDATE_FLOAT);
         if ($rate === false || $rate < 0 || $rate > 100000000) {
             $pdo->rollBack();
-            jsonResponse(422, ['error' => 'Tarif per malam tidak valid.']);
+            jsonResponse(422, ['error' => 'The nightly rate is invalid.']);
         }
         $update = $pdo->prepare(
             'UPDATE reservations SET guest_name = ?, guest_email = ?, guest_phone = ?, guest_count = ?, ota = ?, room_type = ?,
@@ -153,13 +153,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'PATCH') {
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log($error->getMessage());
-        jsonResponse(500, ['error' => 'Perubahan reservasi gagal disimpan.']);
+        jsonResponse(500, ['error' => 'Reservation changes could not be saved.']);
     }
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: GET, POST, PATCH');
-    jsonResponse(405, ['error' => 'Metode tidak didukung.']);
+    jsonResponse(405, ['error' => 'This method is not supported.']);
 }
 
 $input = requestJson();
@@ -168,12 +168,12 @@ if ($isAdminCreate) {
     requireAdmin();
     requireCsrf();
 } elseif (!empty($input['website'])) {
-    jsonResponse(422, ['error' => 'Data booking tidak valid.']);
+    jsonResponse(422, ['error' => 'The booking details are invalid.']);
 } else {
     $originHost = strtolower((string) parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST));
     $requestHost = strtolower((string) preg_replace('/:\\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
     if ($originHost !== '' && $requestHost !== '' && !hash_equals($requestHost, $originHost)) {
-        jsonResponse(403, ['error' => 'Permintaan lintas situs tidak diizinkan.']);
+        jsonResponse(403, ['error' => 'Cross-site requests are not allowed.']);
     }
 }
 
@@ -207,7 +207,7 @@ if ($guest === '' || mb_strlen($guest) > 150
     || $rooms === false || $rooms < 1 || $rooms > ($isAdminCreate ? 50 : 3)
     || $guests === false || $guests < 1 || $guests > ($isAdminCreate ? 20 : 4)
     || ($isAdminCreate && ($rateInput === false || $rateInput < 0 || $rateInput > 100000000))) {
-    jsonResponse(422, ['error' => 'Periksa kembali nama, kontak, kamar, jumlah tamu, dan tanggal menginap.']);
+    jsonResponse(422, ['error' => 'Check the name, contact details, room, guest count, and stay dates.']);
 }
 
 if (!$isAdminCreate) {
@@ -223,7 +223,7 @@ if (!$isAdminCreate) {
     $attempts = $pdo->prepare('SELECT attempts FROM booking_rate_limits WHERE ip_hash = ?');
     $attempts->execute([$ipHash]);
     if ((int) $attempts->fetchColumn() > 20) {
-        jsonResponse(429, ['error' => 'Terlalu banyak permintaan booking dari koneksi ini. Coba lagi nanti.']);
+        jsonResponse(429, ['error' => 'Too many booking requests from this connection. Try again later.']);
     }
 }
 
@@ -239,11 +239,11 @@ try {
     $roomData = $roomQuery->fetch();
     if (!$roomData || (!$isAdminCreate && !(bool) $roomData['is_active'])) {
         $pdo->rollBack();
-        jsonResponse(422, ['error' => 'Tipe kamar ini tidak tersedia untuk dipesan.']);
+        jsonResponse(422, ['error' => 'This room type is not available for booking.']);
     }
     if ($guests > (int) $roomData['max_guests'] * $rooms) {
         $pdo->rollBack();
-        jsonResponse(422, ['error' => 'Jumlah tamu melebihi kapasitas kamar yang dipilih.']);
+        jsonResponse(422, ['error' => 'The number of guests exceeds the selected room capacity.']);
     }
     $occupiedQuery = $pdo->prepare(
         "SELECT COALESCE(SUM(rooms), 0) FROM reservations
@@ -254,7 +254,7 @@ try {
     $occupied = (int) $occupiedQuery->fetchColumn();
     if (!in_array($status, ['Cancelled', 'No-show'], true) && $occupied + $rooms > (int) $roomData['inventory_count']) {
         $pdo->rollBack();
-        jsonResponse(409, ['error' => 'Kamar sudah tidak tersedia untuk tanggal tersebut. Pilih tanggal atau tipe kamar lain.']);
+        jsonResponse(409, ['error' => 'The room is no longer available for those dates. Choose different dates or another room type.']);
     }
     $rate = $isAdminCreate ? (float) $rateInput : (float) $roomData['base_rate'];
     $revenue = $rate * $rooms * $nights;
@@ -288,5 +288,5 @@ try {
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log($error->getMessage());
-    jsonResponse(500, ['error' => 'Booking gagal disimpan. Coba lagi beberapa saat.']);
+    jsonResponse(500, ['error' => 'The booking could not be saved. Please try again shortly.']);
 }

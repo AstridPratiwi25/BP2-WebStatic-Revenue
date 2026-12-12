@@ -31,11 +31,11 @@ function requestJson(): array
 {
     $raw = file_get_contents('php://input');
     if ($raw === false || strlen($raw) > 16384) {
-        jsonResponse(413, ['error' => 'Ukuran permintaan terlalu besar.']);
+        jsonResponse(413, ['error' => 'The request is too large.']);
     }
     $data = json_decode($raw, true);
     if (!is_array($data)) {
-        jsonResponse(400, ['error' => 'Format data tidak valid.']);
+        jsonResponse(400, ['error' => 'The request data is invalid.']);
     }
     return $data;
 }
@@ -43,7 +43,7 @@ function requestJson(): array
 function requireAdmin(): array
 {
     if (empty($_SESSION['admin_id']) || empty($_SESSION['csrf_token'])) {
-        jsonResponse(401, ['error' => 'Silakan login kembali.']);
+        jsonResponse(401, ['error' => 'Please sign in again.']);
     }
     return ['id' => (int) $_SESSION['admin_id'], 'username' => (string) $_SESSION['admin_username']];
 }
@@ -53,6 +53,6 @@ function requireCsrf(): void
     $provided = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
     if (empty($_SESSION['csrf_token']) || !is_string($provided)
         || !hash_equals((string) $_SESSION['csrf_token'], $provided)) {
-        jsonResponse(419, ['error' => 'Sesi formulir kedaluwarsa. Muat ulang halaman dan coba lagi.']);
+        jsonResponse(419, ['error' => 'Your session has expired. Refresh the page and try again.']);
     }
 }

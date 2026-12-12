@@ -71,7 +71,7 @@ async function adminApiRequest(url, options = {}) {
         if (gate) gate.hidden = false;
         adminCsrfToken = "";
     }
-    if (!response.ok) throw new Error(result.error || "Permintaan ke server gagal.");
+    if (!response.ok) throw new Error(result.error || "The server request failed.");
     return result;
 }
 
@@ -81,12 +81,12 @@ async function initializeAdminAccess() {
     const message = getElement("adminLoginError");
     const button = getElement("adminLoginButton");
     const logoutButton = getElement("btnAdminLogout");
-    const showError = error => { if (message) message.textContent = error.message || "Tidak dapat terhubung ke server."; };
+    const showError = error => { if (message) message.textContent = error.message || "Unable to connect to the server."; };
 
     const loadSession = async () => {
         const response = await fetch("backend/api/auth.php", { credentials: "same-origin", cache: "no-store" });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Layanan login belum siap.");
+        if (!response.ok) throw new Error(result.error || "The sign-in service is unavailable.");
         if (!result.authenticated) {
             if (gate) gate.hidden = false;
             return false;
@@ -111,7 +111,7 @@ async function initializeAdminAccess() {
         event.preventDefault();
         if (!loginForm.reportValidity()) return;
         if (button) button.disabled = true;
-        if (message) message.textContent = "Memeriksa akun…";
+        if (message) message.textContent = "Checking your credentials…";
         try {
             const response = await fetch("backend/api/auth.php", {
                 method: "POST",
@@ -123,7 +123,7 @@ async function initializeAdminAccess() {
                 })
             });
             const result = await response.json();
-            if (!response.ok) throw new Error(result.error || "Login gagal.");
+            if (!response.ok) throw new Error(result.error || "Sign-in failed.");
             adminCsrfToken = result.csrfToken;
             getElement("adminPassword").value = "";
             if (gate) gate.hidden = true;
@@ -151,7 +151,7 @@ async function initializeAdminAccess() {
 
 async function refreshReservationsFromServer({ renderFeatures = true } = {}) {
     const result = await adminApiRequest("backend/api/reservations.php");
-    if (!Array.isArray(result.reservations)) throw new Error("Data reservasi dari server tidak valid.");
+    if (!Array.isArray(result.reservations)) throw new Error("The reservation data from the server is invalid.");
 
     bookingData = result.reservations.map(item => ({
         ...item,
@@ -179,9 +179,10 @@ async function refreshOperationsFromServer() {
 // 2. HELPER FUNCTIONS
 
 function formatRupiah(number) {
-    return new Intl.NumberFormat("id-ID", {
+    return new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: "IDR",
+        currencyDisplay: "code",
         maximumFractionDigits: 0
     }).format(number);
 }
@@ -705,7 +706,7 @@ function localToday() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-function featureEmptyRow(columns, message = "Belum ada data.") {
+function featureEmptyRow(columns, message = "No data available.") {
     return `<tr><td colspan="${columns}" class="text-center text-muted py-3">${message}</td></tr>`;
 }
 
@@ -716,7 +717,7 @@ function renderHotelFeatures() {
     const today = localToday();
     const renderTurnover = (body, rows, actionLabel, actionStatus) => {
         if (!body) return;
-        body.innerHTML = rows.length ? rows.map(item => `<tr><td><strong>${escapeHtml(item.guest)}</strong><div class="small text-muted">${escapeHtml(item.id)}</div></td><td>${escapeHtml(item.room)} · ${Number(item.rooms) || 1}</td><td><span class="badge bg-secondary">${escapeHtml(item.status)}</span></td><td><button class="btn btn-sm btn-outline-primary" data-turnover="${escapeHtml(item.id)}" data-turnover-status="${actionStatus}">${actionLabel}</button></td></tr>`).join("") : featureEmptyRow(4, "Tidak ada jadwal untuk hari ini." );
+        body.innerHTML = rows.length ? rows.map(item => `<tr><td><strong>${escapeHtml(item.guest)}</strong><div class="small text-muted">${escapeHtml(item.id)}</div></td><td>${escapeHtml(item.room)} · ${Number(item.rooms) || 1}</td><td><span class="badge bg-secondary">${escapeHtml(item.status)}</span></td><td><button class="btn btn-sm btn-outline-primary" data-turnover="${escapeHtml(item.id)}" data-turnover-status="${actionStatus}">${actionLabel}</button></td></tr>`).join("") : featureEmptyRow(4, "No arrivals or departures scheduled for today.");
     };
     renderTurnover(arrivalsBody, bookingData.filter(item => item.status === "confirmed" && item.checkInDate === today), "Check-in", "checked-in");
     renderTurnover(departuresBody, bookingData.filter(item => item.status === "checked-in" && (item.departureDate || getDepartureDate(item.checkInDate, item.nights)) === today), "Check-out", "checked-out");
@@ -735,30 +736,30 @@ function renderHotelFeatures() {
     });
     const guestRows = [...guests.values()].filter(g => `${g.guest} ${g.channel}`.toLowerCase().includes(guestSearch)).sort((a, b) => a.guest.localeCompare(b.guest));
     const guestBody = getElement("guestDirectoryBody");
-    if (guestBody) guestBody.innerHTML = guestRows.length ? guestRows.map(g => `<tr><td><strong>${escapeHtml(g.guest)}</strong></td><td>${g.bookings} booking</td><td>${escapeHtml(g.channel)}</td><td>${escapeHtml(g.lastDate || "-")}</td><td>${formatRupiah(g.spend)}</td></tr>`).join("") : featureEmptyRow(5, "Tamu tidak ditemukan.");
+    if (guestBody) guestBody.innerHTML = guestRows.length ? guestRows.map(g => `<tr><td><strong>${escapeHtml(g.guest)}</strong></td><td>${g.bookings} ${g.bookings === 1 ? "booking" : "bookings"}</td><td>${escapeHtml(g.channel)}</td><td>${escapeHtml(g.lastDate || "-")}</td><td>${formatRupiah(g.spend)}</td></tr>`).join("") : featureEmptyRow(5, "No guests found.");
 
     const inventory = operationsData.rooms.map(room => ({
         number: room.room_number, type: room.room_type, capacity: Number(room.capacity),
         operationalStatus: room.operational_status,
-        status: room.operational_status === "Active" ? "Aktif" : room.operational_status === "Maintenance" ? "Perbaikan" : "Nonaktif",
+        status: room.operational_status === "Active" ? "Active" : room.operational_status === "Maintenance" ? "Under maintenance" : "Inactive",
         housekeepingStatus: room.housekeeping_status, housekeepingNote: room.housekeeping_note
     }));
     const housekeepingBody = getElement("housekeepingBody");
     if (housekeepingBody) housekeepingBody.innerHTML = inventory.map(room => {
-        return `<tr><td><strong>${escapeHtml(room.number)}</strong></td><td>${escapeHtml(room.type)}</td><td><select class="form-select form-select-sm housekeeping-status" data-room="${escapeHtml(room.number)}"><option value="Clean"${room.housekeepingStatus === "Clean" ? " selected" : ""}>Bersih</option><option value="Needs cleaning"${room.housekeepingStatus === "Needs cleaning" ? " selected" : ""}>Perlu dibersihkan</option><option value="In progress"${room.housekeepingStatus === "In progress" ? " selected" : ""}>Sedang dibersihkan</option><option value="Inspection"${room.housekeepingStatus === "Inspection" ? " selected" : ""}>Perlu diperiksa</option></select></td><td><input class="form-control form-control-sm housekeeping-note" data-room="${escapeHtml(room.number)}" value="${escapeHtml(room.housekeepingNote)}" placeholder="Catatan"></td><td><span class="small text-muted">${escapeHtml(room.status)}</span></td></tr>`;
+        return `<tr><td><strong>${escapeHtml(room.number)}</strong></td><td>${escapeHtml(room.type)}</td><td><select class="form-select form-select-sm housekeeping-status" data-room="${escapeHtml(room.number)}"><option value="Clean"${room.housekeepingStatus === "Clean" ? " selected" : ""}>Clean</option><option value="Needs cleaning"${room.housekeepingStatus === "Needs cleaning" ? " selected" : ""}>Needs cleaning</option><option value="In progress"${room.housekeepingStatus === "In progress" ? " selected" : ""}>In progress</option><option value="Inspection"${room.housekeepingStatus === "Inspection" ? " selected" : ""}>Needs inspection</option></select></td><td><input class="form-control form-control-sm housekeeping-note" data-room="${escapeHtml(room.number)}" value="${escapeHtml(room.housekeepingNote)}" placeholder="Add a note"></td><td><span class="small text-muted">${escapeHtml(room.status)}</span></td></tr>`;
     }).join("");
     const inventoryBody = getElement("inventoryBody");
-    if (inventoryBody) inventoryBody.innerHTML = inventory.map(room => `<tr><td>${escapeHtml(room.number)}</td><td>${escapeHtml(room.type)}</td><td>${Number(room.capacity)} orang</td><td><select class="form-select form-select-sm inventory-status" data-room="${escapeHtml(room.number)}"><option value="Active"${room.operationalStatus === "Active" ? " selected" : ""}>Aktif</option><option value="Maintenance"${room.operationalStatus === "Maintenance" ? " selected" : ""}>Perbaikan</option><option value="Inactive"${room.operationalStatus === "Inactive" ? " selected" : ""}>Nonaktif</option></select></td><td></td></tr>`).join("") || featureEmptyRow(5);
+    if (inventoryBody) inventoryBody.innerHTML = inventory.map(room => `<tr><td>${escapeHtml(room.number)}</td><td>${escapeHtml(room.type)}</td><td>${Number(room.capacity)} guests</td><td><select class="form-select form-select-sm inventory-status" data-room="${escapeHtml(room.number)}"><option value="Active"${room.operationalStatus === "Active" ? " selected" : ""}>Active</option><option value="Maintenance"${room.operationalStatus === "Maintenance" ? " selected" : ""}>Under maintenance</option><option value="Inactive"${room.operationalStatus === "Inactive" ? " selected" : ""}>Inactive</option></select></td><td></td></tr>`).join("") || featureEmptyRow(5);
 
     const ratesBody = getElement("ratesBody");
     const rateStats = {};
     confirmed.forEach(item => { const stats = rateStats[item.room] || { nights: 0, revenue: 0 }; stats.nights += (Number(item.nights) || 0) * (Number(item.rooms) || 1); stats.revenue += Number(item.price) || 0; rateStats[item.room] = stats; });
-    if (ratesBody) ratesBody.innerHTML = operationsData.roomTypes.map(type => `<tr><td>${escapeHtml(type.room_type)}</td><td><input class="form-control form-control-sm room-rate" data-type="${escapeHtml(type.room_type)}" type="number" min="0" step="10000" value="${Number(type.base_rate)}" placeholder="Atur tarif"></td><td>${rateStats[type.room_type]?.nights || 0}</td><td>${formatRupiah(rateStats[type.room_type]?.revenue || 0)}</td></tr>`).join("") || featureEmptyRow(4, "Tipe kamar belum tersedia.");
+    if (ratesBody) ratesBody.innerHTML = operationsData.roomTypes.map(type => `<tr><td>${escapeHtml(type.room_type)}</td><td><input class="form-control form-control-sm room-rate" data-type="${escapeHtml(type.room_type)}" type="number" min="0" step="10000" value="${Number(type.base_rate)}" placeholder="Set rate"></td><td>${rateStats[type.room_type]?.nights || 0}</td><td>${formatRupiah(rateStats[type.room_type]?.revenue || 0)}</td></tr>`).join("") || featureEmptyRow(4, "No room types available.");
 
     const channelBody = getElement("channelManagerBody");
     if (channelBody) channelBody.innerHTML = FEATURE_CHANNELS.map(channel => {
         const count = bookingData.filter(item => item.channel === channel).length;
-        return `<tr><td><strong>${escapeHtml(channel)}</strong></td><td><span class="badge bg-secondary">${channel === "Direct Website" ? "Terhubung" : "Belum terhubung"}</span></td><td>${count} booking database</td><td>-</td></tr>`;
+        return `<tr><td><strong>${escapeHtml(channel)}</strong></td><td><span class="badge bg-secondary">${channel === "Direct Website" ? "Connected" : "Not connected"}</span></td><td>${count} ${count === 1 ? "booking" : "bookings"} in database</td><td>-</td></tr>`;
     }).join("");
 
     const financeBody = getElement("financeBody");
@@ -792,11 +793,11 @@ function renderPlanner(inventory) {
     const head = getElement("plannerHead");
     const body = getElement("plannerBody");
     if (!head || !body) return;
-    head.innerHTML = `<tr><th>Kamar</th>${Array.from({ length: days }, (_, i) => `<th class="text-center">${i + 1}</th>`).join("")}</tr>`;
+    head.innerHTML = `<tr><th>Room</th>${Array.from({ length: days }, (_, i) => `<th class="text-center">${i + 1}</th>`).join("")}</tr>`;
     body.innerHTML = inventory.map(room => `<tr><th class="text-nowrap">${escapeHtml(room.number)}<div class="small text-muted fw-normal">${escapeHtml(room.type)}</div></th>${Array.from({ length: days }, (_, i) => {
         const date = `${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
         const booking = bookingData.find(item => ["pending", "confirmed", "checked-in"].includes(item.status) && item.room === room.type && date >= item.checkInDate && date < (item.departureDate || getDepartureDate(item.checkInDate, item.nights)));
-        return `<td class="planner-day ${booking ? "bg-primary-subtle" : ""}" title="${booking ? escapeHtml(booking.guest) + " Â· " + escapeHtml(booking.id) : "Tersedia"}">${booking ? "â—" : ""}</td>`;
+        return `<td class="planner-day ${booking ? "bg-primary-subtle" : ""}" title="${booking ? escapeHtml(booking.guest) + " · " + escapeHtml(booking.id) : "Available"}">${booking ? "●" : ""}</td>`;
     }).join("")}</tr>`).join("");
 }
 
@@ -821,18 +822,18 @@ function setupHotelFeatures() {
             if (item) updateReservationStatus(item, turnover.dataset.turnoverStatus);
         }
         if (event.target.closest("#addInventoryRoom")) {
-            const number = prompt("Nomor kamar baru:"); if (!number?.trim()) return;
+            const number = prompt("New room number:"); if (!number?.trim()) return;
             const choices = operationsData.roomTypes.filter(value => Number(value.is_active)).map(value => value.room_type);
-            const type = prompt(`Tipe kamar (${choices.join(", ")}):`, choices[0]); if (!type || !choices.includes(type)) { alert("Pilih tipe kamar yang tersedia."); return; }
+            const type = prompt(`Room type (${choices.join(", ")}):`, choices[0]); if (!type || !choices.includes(type)) { alert("Choose an available room type."); return; }
             adminApiRequest("backend/api/operations.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "add-room", roomNumber: number.trim(), roomType: type }) }).then(refreshOperationsFromServer).catch(error => alert(error.message));
         }
-        if (event.target.closest("#syncChannels") && getElement("syncMessage")) getElement("syncMessage").textContent = "Sinkronisasi OTA langsung belum tersedia. Reservasi Direct Website tersimpan di database.";
+        if (event.target.closest("#syncChannels") && getElement("syncMessage")) getElement("syncMessage").textContent = "Live OTA synchronization is not available. Direct Website reservations are saved to the database.";
         if (event.target.closest("#exportBookings")) exportReservationsCsv();
     });
     getElement("settingsForm")?.addEventListener("submit", event => {
         event.preventDefault();
         adminApiRequest("backend/api/operations.php", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "settings", propertyName: getElement("hotelNameSetting").value.trim(), tax: Number(getElement("taxSetting").value), commission: Number(getElement("commissionSetting").value) }) })
-            .then(async () => { if (getElement("settingsMessage")) getElement("settingsMessage").textContent = "Pengaturan tersimpan ke database."; await refreshOperationsFromServer(); })
+            .then(async () => { if (getElement("settingsMessage")) getElement("settingsMessage").textContent = "Settings saved to the database."; await refreshOperationsFromServer(); })
             .catch(error => { if (getElement("settingsMessage")) getElement("settingsMessage").textContent = error.message; });
     });
     getElement("allReservationsBody")?.addEventListener("click", event => { if (event.target.closest(".btn-view-reservation")) setTimeout(renderHotelFeatures, 0); });
@@ -985,9 +986,9 @@ document.addEventListener("DOMContentLoaded", () => {
         btnRefresh.addEventListener("click", async () => {
             try {
                 await refreshReservationsFromServer();
-                alert("Data reservasi berhasil diperbarui dari server.");
+                alert("Reservations refreshed from the server.");
             } catch (error) {
-                alert(error.message || "Data reservasi belum dapat diperbarui.");
+                alert(error.message || "Reservations could not be refreshed.");
             }
         });
     }
@@ -1077,10 +1078,10 @@ function setupReservationForm() {
                 })
             });
             await refreshReservationsFromServer();
-            alert(`Reservasi ${result.id} berhasil disimpan.`);
+            alert(`Reservation ${result.id} saved successfully.`);
         } catch (error) {
             console.error("Failed to save reservation:", error);
-            alert(error.message || "Reservasi gagal disimpan.");
+            alert(error.message || "The reservation could not be saved.");
             return;
         }
 
@@ -1131,33 +1132,33 @@ function setupReservationDetails() {
             <div class="reservation-detail-row"><strong>Booking ID</strong><span>${escapeHtml(reservation.id)}</span></div>
             <label for="editGuestEmail">Email</label>
             <input id="editGuestEmail" type="email" value="${escapeHtml(reservation.email || "")}" autocomplete="email">
-            <label for="editGuestPhone">Nomor Telepon</label>
+            <label for="editGuestPhone">Phone Number</label>
             <input id="editGuestPhone" type="tel" value="${escapeHtml(reservation.phone || "")}" autocomplete="tel">
-            <label for="editGuestName">Atas Nama / Nama Tamu</label>
+            <label for="editGuestName">Guest Name</label>
             <input id="editGuestName" type="text" value="${escapeHtml(reservation.guest)}" required>
-            <label for="editGuestCount">Jumlah Tamu</label>
+            <label for="editGuestCount">Number of Guests</label>
             <input id="editGuestCount" type="number" min="1" max="20" value="${Number(reservation.guests) || 1}" required>
-            <label for="editBookingChannel">Channel Booking</label>
+            <label for="editBookingChannel">Booking Channel</label>
             <select id="editBookingChannel" required>
                 ${channelOptions.map(channel => `<option value="${escapeHtml(channel)}"${channel === reservation.channel ? " selected" : ""}>${escapeHtml(channel)}</option>`).join("")}
             </select>
-            <label for="editRoomType">Tipe Kamar</label>
+            <label for="editRoomType">Room Type</label>
             <select id="editRoomType" required>
                 ${ROOM_TYPES.map(roomType => `<option value="${escapeHtml(roomType)}"${roomType === reservation.room ? " selected" : ""}>${escapeHtml(roomType)}</option>`).join("")}
             </select>
-            <label for="editBookingRooms">Jumlah Kamar</label>
+            <label for="editBookingRooms">Number of Rooms</label>
             <input id="editBookingRooms" type="number" min="1" value="${rooms}" required>
             <label for="editArrivalDate">Check-in</label>
             <input id="editArrivalDate" type="date" value="${escapeHtml(reservation.checkInDate || "")}" required>
             <label for="editDepartureDate">Check-out</label>
             <input id="editDepartureDate" type="date" value="${escapeHtml(reservation.departureDate || "")}" required>
-            <label for="editBookingNights">Durasi Menginap (Malam)</label>
+            <label for="editBookingNights">Stay Duration (Nights)</label>
             <input id="editBookingNights" type="number" min="1" value="${nights || ""}" readonly required>
-            <label for="editBookingRate">Tarif per Malam (IDR)</label>
+            <label for="editBookingRate">Rate per Night (IDR)</label>
             <input id="editBookingRate" type="number" min="0" value="${rate}" required>
-            <label for="editBookingTotalAmount">Total Harga (IDR)</label>
+            <label for="editBookingTotalAmount">Total Amount (IDR)</label>
             <input id="editBookingTotalAmount" type="number" min="0" value="${Number(reservation.price) || 0}" readonly required>
-            <label for="editBookingStatus">Status Reservasi</label>
+            <label for="editBookingStatus">Reservation Status</label>
             <select id="editBookingStatus" required>
                 <option value="confirmed"${reservation.status === "confirmed" ? " selected" : ""}>CONFIRMED</option>
                 <option value="pending"${reservation.status === "pending" ? " selected" : ""}>PENDING</option>
@@ -1166,7 +1167,7 @@ function setupReservationDetails() {
                 <option value="cancelled"${reservation.status === "cancelled" ? " selected" : ""}>CANCELLED</option>
                 <option value="no-show"${reservation.status === "no-show" ? " selected" : ""}>NO-SHOW</option>
             </select>
-            <div class="reservation-detail-row"><strong>Tanggal Booking</strong><span>${escapeHtml(reservation.bookingDate || "-")}</span></div>
+            <div class="reservation-detail-row"><strong>Booking Date</strong><span>${escapeHtml(reservation.bookingDate || "-")}</span></div>
         `;
 
         const arrivalDate = getElement("editArrivalDate");
@@ -1306,7 +1307,7 @@ function setupReservationDetails() {
         } catch (error) {
             Object.assign(reservation, previousReservation);
             console.error("Failed to update reservation:", error);
-            alert(error.message || "Perubahan reservasi gagal disimpan.");
+            alert(error.message || "The reservation changes could not be saved.");
             return;
         }
 

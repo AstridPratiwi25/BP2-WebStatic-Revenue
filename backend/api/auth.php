@@ -6,7 +6,7 @@ try {
     require_once __DIR__ . '/../config/database.php';
 } catch (Throwable $error) {
     error_log($error->getMessage());
-    jsonResponse(503, ['error' => 'Database belum siap. Periksa konfigurasi koneksi dan migrasi.']);
+    jsonResponse(503, ['error' => 'The database is not ready. Check the connection configuration and migrations.']);
 }
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -27,7 +27,7 @@ if ($method === 'POST') {
     $username = trim((string) ($input['username'] ?? ''));
     $password = (string) ($input['password'] ?? '');
     if ($username === '' || strlen($username) > 64 || strlen($password) < 1 || strlen($password) > 1024) {
-        jsonResponse(422, ['error' => 'Masukkan username dan password.']);
+        jsonResponse(422, ['error' => 'Enter your username and password.']);
     }
 
     $ipHash = hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
@@ -36,7 +36,7 @@ if ($method === 'POST') {
     $attempt = $attemptQuery->fetch();
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     if ($attempt && $attempt['blocked_until'] && new DateTimeImmutable($attempt['blocked_until'], new DateTimeZone('UTC')) > $now) {
-        jsonResponse(429, ['error' => 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.']);
+        jsonResponse(429, ['error' => 'Too many sign-in attempts. Try again in 15 minutes.']);
     }
     if ($attempt && new DateTimeImmutable($attempt['window_started_at'], new DateTimeZone('UTC')) < $now->modify('-15 minutes')) {
         $attempt = null;
@@ -56,7 +56,7 @@ if ($method === 'POST') {
         );
         $saveAttempt->execute([$ipHash, $attempts, $windowStarted, $blockedUntil]);
         usleep(250000);
-        jsonResponse(401, ['error' => 'Username atau password tidak cocok.']);
+        jsonResponse(401, ['error' => 'The username or password is incorrect.']);
     }
 
     session_regenerate_id(true);
@@ -88,4 +88,4 @@ if ($method === 'DELETE') {
 }
 
 header('Allow: GET, POST, DELETE');
-jsonResponse(405, ['error' => 'Metode tidak didukung.']);
+jsonResponse(405, ['error' => 'This method is not supported.']);

@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Villa & Sanctuary by Astrid - Revenue Management & Analytics</title>
+    <title>Villa & Sanctuary by Astrid - Revenue Management Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -14,19 +17,19 @@
         <div class="admin-gate-card">
             <div class="text-gold small fw-bold text-uppercase mb-2">Villa &amp; Sanctuary</div>
             <h1 id="adminGateTitle">Login Dashboard</h1>
-            <p class="text-muted">Masuk untuk mengelola reservasi dan data tamu.</p>
+            <p class="text-muted">Sign in to manage reservations and guest information.</p>
             <form id="adminLoginForm" class="admin-login-form">
                 <label for="adminUsername">Username</label>
                 <input id="adminUsername" name="username" autocomplete="username" required maxlength="64">
                 <label for="adminPassword">Password</label>
                 <input id="adminPassword" name="password" type="password" autocomplete="current-password" required maxlength="1024">
                 <div id="adminLoginError" class="admin-login-error" role="alert" aria-live="polite"></div>
-                <button id="adminLoginButton" class="btn btn-dark w-100" type="submit">Masuk ke dashboard</button>
+                <button id="adminLoginButton" class="btn btn-dark w-100" type="submit">Sign in to dashboard</button>
             </form>
         </div>
     </div>
 
-    <!-- Overlay Mobile -->
+    <!-- Mobile Overlay -->
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
     <!-- Sidebar Navigation -->
@@ -106,8 +109,8 @@
                     <small class="text-muted">Villa & Sanctuary by Astrid • Hotel Management</small>
                 </div>
             </div>
-            <button id="btnRefresh" class="btn btn-primary shadow-sm">🔄 Sync Data OTA</button>
-            <button id="btnAdminLogout" class="btn btn-outline-secondary shadow-sm">Keluar</button>
+            <button id="btnRefresh" class="btn btn-primary shadow-sm">🔄 Refresh Reservations</button>
+            <button id="btnAdminLogout" class="btn btn-outline-secondary shadow-sm">Sign Out</button>
         </header>
 
         
@@ -187,7 +190,7 @@
             <div class="col-md-3">
                 <div class="card card-body border-0 shadow-sm">
                     <small class="text-muted font-weight-bold">Total Revenue</small>
-                    <h4 id="totalRevenue" class="text-success fw-bold mb-0">Rp 0</h4>
+                    <h4 id="totalRevenue" class="text-success fw-bold mb-0">IDR 0</h4>
                 </div>
             </div>
             <div class="col-md-3">
@@ -199,7 +202,7 @@
             <div class="col-md-3">
                 <div class="card card-body border-0 shadow-sm">
                     <small class="text-muted font-weight-bold">ADR (Average Daily Rate)</small>
-                    <h4 id="adrValue" class="text-info fw-bold mb-0">Rp 0</h4>
+                    <h4 id="adrValue" class="text-info fw-bold mb-0">IDR 0</h4>
                 </div>
             </div>
             <div class="col-md-3">
@@ -227,10 +230,10 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Channel</th>
-                                <th>Tipe Kamar</th>
+                                <th>Room Type</th>
                                 <th>Rooms</th>
-                                <th>Durasi</th>
-                                <th>Total Harga</th>
+                                <th>Stay (Nights)</th>
+                                <th>Total Amount</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -249,10 +252,10 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Channel</th>
-                                <th>Jumlah Booking</th>
+                                <th>Bookings</th>
                                 <th>Room Nights</th>
                                 <th>Gross Revenue</th>
-                                <th>Est. Komisi (15%)</th>
+                                <th>Est. Commission (15%)</th>
                                 <th>Share (%)</th>
                             </tr>
                         </thead>
@@ -312,13 +315,13 @@
                         <thead class="table-light">
                             <tr>
                                 <th>ID</th>
-                                <th>Tamu</th>
+                                <th>Guest</th>
                                 <th>Channel</th>
-                                <th>Kamar</th>
+                                <th>Room</th>
                                 <th>Rooms</th>
                                 <th>Arrival</th>
                                 <th>Departure</th>
-                                <th>Malam</th>
+                                <th>Nights</th>
                                 <th>Rate / Night</th>
                                 <th>Total Amount</th>
                                 <th>Status</th>
@@ -335,12 +338,12 @@
         <section id="roomAnalyticsSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-3">
                 <h5 class="card-title mb-3">Room Type Analytics & RevPAR</h5>
-                <p>Est. RevPAR (Occ 78.5%): <strong id="revparValue" class="text-primary">Rp 0</strong></p>
+                <p>Est. RevPAR (Occ. 78.5%): <strong id="revparValue" class="text-primary">IDR 0</strong></p>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
                             <tr>
-                                <th>Tipe Kamar</th>
+                                <th>Room Type</th>
                                 <th>Total Booked</th>
                                 <th>Revenue</th>
                                 <th>Average ADR</th>
@@ -354,7 +357,7 @@
 
         <section id="calendarSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3"><div><h5 class="mb-1">Calendar / Room Planner</h5><p class="text-muted mb-0">Jadwal kamar dari reservasi tersimpan.</p></div><input id="plannerDate" type="month" class="form-control" style="max-width:200px"></div>
+                <div class="d-flex justify-content-between align-items-center mb-3"><div><h5 class="mb-1">Calendar / Room Planner</h5><p class="text-muted mb-0">Room schedule based on saved reservations.</p></div><input id="plannerDate" type="month" class="form-control" style="max-width:200px"></div>
                 <div class="table-responsive"><table class="table table-bordered align-middle"><thead id="plannerHead" class="table-light"></thead><tbody id="plannerBody"></tbody></table></div>
             </div>
         </section>
@@ -362,7 +365,7 @@
         <section id="checkInOutSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
                 <h5>Check-in & Check-out</h5>
-                <div class="row g-3"><div class="col-lg-6"><h6>Kedatangan hari ini</h6><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Tamu</th><th>Kamar</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="arrivalsBody"></tbody></table></div></div><div class="col-lg-6"><h6>Keberangkatan hari ini</h6><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Tamu</th><th>Kamar</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="departuresBody"></tbody></table></div></div></div>
+                <div class="row g-3"><div class="col-lg-6"><h6>Today's Arrivals</h6><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Guest</th><th>Room</th><th>Status</th><th>Action</th></tr></thead><tbody id="arrivalsBody"></tbody></table></div></div><div class="col-lg-6"><h6>Today's Departures</h6><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Guest</th><th>Room</th><th>Status</th><th>Action</th></tr></thead><tbody id="departuresBody"></tbody></table></div></div></div>
             </div>
         </section>
 
@@ -370,56 +373,56 @@
             <div class="card border-0 shadow-sm p-4">
 
                 <h5>Guest Directory</h5>
-                <input id="guestSearch" class="form-control mb-3" placeholder="Cari nama tamu atau channel"><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Nama</th><th>Booking</th><th>Channel terakhir</th><th>Kunjungan</th><th>Total belanja</th></tr></thead><tbody id="guestDirectoryBody"></tbody></table></div>
+                <input id="guestSearch" class="form-control mb-3" placeholder="Search guest name or channel"><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Guest Name</th><th>Bookings</th><th>Latest Channel</th><th>Visits</th><th>Total Spend</th></tr></thead><tbody id="guestDirectoryBody"></tbody></table></div>
             </div>
         </section>
 
         <section id="housekeepingSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
                 <h5>Housekeeping</h5>
-                <p class="text-muted">Status dan catatan kebersihan tersimpan di database.</p><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Kamar</th><th>Tipe</th><th>Status kebersihan</th><th>Catatan</th><th></th></tr></thead><tbody id="housekeepingBody"></tbody></table></div>
+                <p class="text-muted">Housekeeping status and notes are saved to the database.</p><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Room</th><th>Room Type</th><th>Housekeeping Status</th><th>Notes</th><th></th></tr></thead><tbody id="housekeepingBody"></tbody></table></div>
             </div>
         </section>
 
         <section id="roomsInventorySection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
                 <h5>Rooms & Inventory</h5>
-                <div class="d-flex justify-content-between align-items-center mb-3"><p class="text-muted mb-0">Inventaris kamar dan status ketersediaan dari database.</p><button id="addInventoryRoom" class="btn btn-primary">+ Tambah Kamar</button></div><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>No. Kamar</th><th>Tipe</th><th>Kapasitas</th><th>Status</th><th></th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+                <div class="d-flex justify-content-between align-items-center mb-3"><p class="text-muted mb-0">Room inventory and availability status from the database.</p><button id="addInventoryRoom" class="btn btn-primary">+ Add Room</button></div><div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Room Number</th><th>Room Type</th><th>Capacity</th><th>Status</th><th></th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
             </div>
         </section>
 
         <section id="ratesRevenueSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
                 <h5>Rates & Revenue</h5>
-                <p class="text-muted">Atur tarif dasar per tipe kamar. Perubahan disimpan ke database.</p><div class="table-responsive"><table class="table align-middle"><thead class="table-light"><tr><th>Tipe Kamar</th><th>Tarif / malam</th><th>Booked nights</th><th>Estimasi revenue</th></tr></thead><tbody id="ratesBody"></tbody></table></div>
+                <p class="text-muted">Set the base rate for each room type. Changes are saved to the database.</p><div class="table-responsive"><table class="table align-middle"><thead class="table-light"><tr><th>Room Type</th><th>Rate / Night</th><th>Booked Nights</th><th>Estimated Revenue</th></tr></thead><tbody id="ratesBody"></tbody></table></div>
             </div>
         </section>
 
         <section id="channelManagerSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
                 <h5>Channel Manager</h5>
-                <p class="text-muted">Status koneksi contoh; sinkronisasi OTA langsung memerlukan kredensial dan API provider.</p><div class="table-responsive"><table class="table align-middle"><thead class="table-light"><tr><th>Channel</th><th>Status koneksi</th><th>Reservasi</th><th>Sinkron terakhir</th></tr></thead><tbody id="channelManagerBody"></tbody></table></div><button id="syncChannels" class="btn btn-outline-primary">Simulasikan Sinkronisasi</button><span id="syncMessage" class="small text-muted ms-2"></span>
+                <p class="text-muted">Connection status is illustrative. Live OTA synchronization requires provider credentials and API access.</p><div class="table-responsive"><table class="table align-middle"><thead class="table-light"><tr><th>Channel</th><th>Connection Status</th><th>Reservations</th><th>Last Sync</th></tr></thead><tbody id="channelManagerBody"></tbody></table></div><button id="syncChannels" class="btn btn-outline-primary">Simulate Sync</button><span id="syncMessage" class="small text-muted ms-2"></span>
             </div>
         </section>
 
         <section id="financeSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
                 <h5>Finance</h5>
-                <div class="row g-3 mb-3"><div class="col-md-4"><div class="card card-body"><small class="text-muted">Revenue terkonfirmasi</small><strong id="financeRevenue"></strong></div></div><div class="col-md-4"><div class="card card-body"><small class="text-muted">Estimasi komisi OTA (15%)</small><strong id="financeCommission"></strong></div></div><div class="col-md-4"><div class="card card-body"><small class="text-muted">Net setelah komisi</small><strong id="financeNet"></strong></div></div></div><div class="table-responsive"><table class="table align-middle"><thead class="table-light"><tr><th>Tanggal</th><th>Booking</th><th>Tamu</th><th>Channel</th><th>Jumlah</th></tr></thead><tbody id="financeBody"></tbody></table></div>
+                <div class="row g-3 mb-3"><div class="col-md-4"><div class="card card-body"><small class="text-muted">Confirmed Revenue</small><strong id="financeRevenue"></strong></div></div><div class="col-md-4"><div class="card card-body"><small class="text-muted">Estimated OTA Commission (15%)</small><strong id="financeCommission"></strong></div></div><div class="col-md-4"><div class="card card-body"><small class="text-muted">Net After Commission</small><strong id="financeNet"></strong></div></div></div><div class="table-responsive"><table class="table align-middle"><thead class="table-light"><tr><th>Date</th><th>Booking ID</th><th>Guest</th><th>Channel</th><th>Amount</th></tr></thead><tbody id="financeBody"></tbody></table></div>
             </div>
         </section>
 
         <section id="reportsSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
                 <h5>Reports</h5>
-                <p class="text-muted">Ringkasan berdasarkan data demo dan reservasi lokal.</p><div class="row g-3 mb-3"><div class="col-md-3"><div class="card card-body"><small>Jumlah booking</small><strong id="reportBookings"></strong></div></div><div class="col-md-3"><div class="card card-body"><small>Confirmed</small><strong id="reportConfirmed"></strong></div></div><div class="col-md-3"><div class="card card-body"><small>Cancelled</small><strong id="reportCancelled"></strong></div></div><div class="col-md-3"><div class="card card-body"><small>Revenue</small><strong id="reportRevenue"></strong></div></div></div><button id="exportBookings" class="btn btn-outline-primary">Unduh CSV Reservasi</button>
+                <p class="text-muted">Summary based on demo data and local reservations.</p><div class="row g-3 mb-3"><div class="col-md-3"><div class="card card-body"><small>Total Bookings</small><strong id="reportBookings"></strong></div></div><div class="col-md-3"><div class="card card-body"><small>Confirmed</small><strong id="reportConfirmed"></strong></div></div><div class="col-md-3"><div class="card card-body"><small>Cancelled</small><strong id="reportCancelled"></strong></div></div><div class="col-md-3"><div class="card card-body"><small>Revenue</small><strong id="reportRevenue"></strong></div></div></div><button id="exportBookings" class="btn btn-outline-primary">Download Reservations CSV</button>
             </div>
         </section>
 
         <section id="settingsSection" class="content-section d-none">
             <div class="card border-0 shadow-sm p-4">
                 <h5>Settings</h5>
-                <p class="text-muted">Preferensi demo disimpan di browser ini.</p><form id="settingsForm" class="row g-3"><div class="col-md-6"><label class="form-label" for="hotelNameSetting">Nama properti</label><input id="hotelNameSetting" class="form-control" required></div><div class="col-md-3"><label class="form-label" for="taxSetting">Pajak (%)</label><input id="taxSetting" type="number" min="0" max="100" step="0.1" class="form-control"></div><div class="col-md-3"><label class="form-label" for="commissionSetting">Komisi OTA (%)</label><input id="commissionSetting" type="number" min="0" max="100" step="0.1" class="form-control"></div><div class="col-12"><button class="btn btn-primary">Simpan Pengaturan</button><span id="settingsMessage" class="small text-success ms-2"></span></div></form>
+                <p class="text-muted">Dashboard preferences are saved in this browser.</p><form id="settingsForm" class="row g-3"><div class="col-md-6"><label class="form-label" for="hotelNameSetting">Property Name</label><input id="hotelNameSetting" class="form-control" required></div><div class="col-md-3"><label class="form-label" for="taxSetting">Tax (%)</label><input id="taxSetting" type="number" min="0" max="100" step="0.1" class="form-control"></div><div class="col-md-3"><label class="form-label" for="commissionSetting">OTA Commission (%)</label><input id="commissionSetting" type="number" min="0" max="100" step="0.1" class="form-control"></div><div class="col-12"><button class="btn btn-primary">Save Settings</button><span id="settingsMessage" class="small text-success ms-2"></span></div></form>
             </div>
         </section>
     </div>

@@ -1,20 +1,60 @@
 (() => {
   const endpoint = 'backend/api';
   const roomImages = {
-    'Standard Twin': 'photo-1611892440504-42a792e24d32',
-    'Standard Double': 'photo-1616594039964-ae9021a400a0',
+    'Standard Twin': 'photo-1776500587913-6e55907a738e',
+    'Standard Double': 'photo-1776500587875-8a0653e9c10e',
     'Superior Double': 'photo-1611892440504-42a792e24d32',
     'Deluxe Double': 'photo-1616594039964-ae9021a400a0',
     'Executive Double': 'photo-1618221195710-dd6b41faaea6',
     'Junior Suite Double': 'photo-1618221195710-dd6b41faaea6'
   };
+  const standardRoomDetails = {
+    'Standard Twin': {
+      description: 'Modern Bali-inspired interiors with natural wood accents, tropical details, and a mini living area.',
+      bed: '2 separate single beds'
+    },
+    'Standard Double': {
+      description: 'Modern Bali-inspired interiors with natural wood accents, tropical details, and a mini living area.',
+      bed: '1 large bed'
+    }
+  };
+  const standardRoomInclusions = ['Mini living area', 'Breakfast for 2'];
+  const standardRoomTourPhotos = {
+    'Standard Twin': [
+      { image: roomImages['Standard Twin'], caption: 'Two separate single beds · Twin' },
+      { image: 'photo-1776500588044-e42853f74ae4', caption: 'Tropical-inspired mini living area' }
+    ],
+    'Standard Double': [
+      { image: roomImages['Standard Double'], caption: 'One large bed · Double' },
+      { image: 'photo-1776500588044-e42853f74ae4', caption: 'Tropical-inspired mini living area' }
+    ]
+  };
+  const tourPhotos = [
+    { image: 'photo-1611892440504-42a792e24d32', caption: 'A restful room inspiration' },
+    { image: 'photo-1616594039964-ae9021a400a0', caption: 'Room detail inspiration' },
+    { image: 'photo-1618221195710-dd6b41faaea6', caption: 'Suite interior inspiration' }
+  ];
   const modal = document.getElementById('bookingModal');
   const form = document.getElementById('guestBookingForm');
   const notice = document.getElementById('bookingNotice');
   const grid = document.querySelector('.room-grid');
   const roomSelect = document.getElementById('roomType');
+  const tourModal = document.getElementById('roomTourModal');
+  const tourCard = tourModal.querySelector('.tour-card');
+  const tourImage = document.getElementById('tourImage');
+  const tourTitle = document.getElementById('tourTitle');
+  const tourCaption = document.getElementById('tourCaption');
+  const tourMeta = document.getElementById('tourMeta');
+  const tourCount = document.getElementById('tourCount');
+  const tourDots = document.getElementById('tourDots');
+  const tourBookButton = document.getElementById('tourBookButton');
+  const tourCloseButton = document.getElementById('tourCloseButton');
   let rooms = [];
   let selectedStay = null;
+  let activeTourRoom = null;
+  let activeTourPhotos = [];
+  let activeTourIndex = 0;
+  let tourTrigger = null;
 
   const localDate = (date = new Date()) => {
     const year = date.getFullYear();
@@ -23,8 +63,8 @@
     return `${year}-${month}-${day}`;
   };
   const today = localDate();
-  const money = value => new Intl.NumberFormat('id-ID', {
-    style: 'currency', currency: 'IDR', maximumFractionDigits: 0
+  const money = value => new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'IDR', currencyDisplay: 'code', maximumFractionDigits: 0
   }).format(value);
   const nightsBetween = (start, end) => Math.round(
     (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000
@@ -41,7 +81,7 @@
       headers: { Accept: 'application/json', ...(options.headers || {}) }
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || 'Permintaan belum dapat diproses.');
+    if (!response.ok) throw new Error(result.error || 'Your request could not be processed.');
     return result;
   }
 
@@ -51,40 +91,105 @@
     ).join('');
     const searchSelect = document.getElementById('searchRoom');
     const previous = searchSelect.value;
-    searchSelect.innerHTML = '<option value="all">Semua kamar</option>' + rooms.map(room =>
+    searchSelect.innerHTML = '<option value="all">All room types</option>' + rooms.map(room =>
       `<option value="${escapeHtml(room.name)}">${escapeHtml(room.name)}</option>`
     ).join('');
     if (rooms.some(room => room.name === previous)) searchSelect.value = previous;
     else searchSelect.value = 'all';
   }
 
+  function renderTourSlide() {
+    if (!activeTourRoom) return;
+    const slide = activeTourPhotos[activeTourIndex];
+    tourImage.src = `https://images.unsplash.com/${slide.image}?auto=format&fit=crop&w=1400&q=82`;
+    tourImage.style.objectPosition = slide.objectPosition || 'center';
+    tourImage.alt = `Illustrative interior for ${activeTourRoom.name}`;
+    tourCaption.textContent = slide.caption;
+    tourCount.textContent = `${activeTourIndex + 1} / ${activeTourPhotos.length}`;
+    tourDots.replaceChildren();
+    activeTourPhotos.forEach((photo, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'tour-dot';
+      dot.setAttribute('aria-label', `View illustration ${index + 1}`);
+      dot.setAttribute('aria-current', index === activeTourIndex ? 'true' : 'false');
+      dot.addEventListener('click', () => {
+        activeTourIndex = index;
+        renderTourSlide();
+      });
+      tourDots.append(dot);
+    });
+  }
+
+  function openRoomTour(room, trigger) {
+    activeTourRoom = room;
+    const primaryImage = roomImages[room.name] || tourPhotos[0].image;
+    activeTourPhotos = standardRoomTourPhotos[room.name] || [
+      { image: primaryImage, caption: 'Selected room inspiration' },
+      ...tourPhotos.filter(photo => photo.image !== primaryImage).slice(0, 2)
+    ];
+    activeTourIndex = 0;
+    tourTrigger = trigger;
+    tourTitle.textContent = room.name;
+    tourMeta.replaceChildren();
+    const standardDetails = standardRoomDetails[room.name];
+    [
+      `Up to ${Number(room.capacity)} guests`,
+      Number(room.available) > 0 ? `${Number(room.available)} rooms available` : 'Fully booked',
+      `${money(Number(room.rate))} / night`,
+      ...(standardDetails ? [standardDetails.bed, ...standardRoomInclusions] : [])
+    ].forEach(detail => {
+      const item = document.createElement('span');
+      item.textContent = detail;
+      tourMeta.append(item);
+    });
+    tourBookButton.disabled = Number(room.available) < 1;
+    tourBookButton.textContent = Number(room.available) < 1 ? 'Fully booked' : 'Book this room';
+    renderTourSlide();
+    tourModal.classList.add('open');
+    document.body.classList.add('tour-open');
+    tourCard.scrollTop = 0;
+    tourCloseButton.focus({ preventScroll: true });
+  }
+
+  function closeRoomTour() {
+    tourModal.classList.remove('open');
+    document.body.classList.remove('tour-open');
+    if (tourTrigger?.isConnected) tourTrigger.focus({ preventScroll: true });
+    tourTrigger = null;
+  }
+
   function renderRooms(filter = 'all', stay = null) {
     const nights = stay ? nightsBetween(stay.checkIn, stay.checkOut) : 0;
     const visibleRooms = rooms.filter(room => filter === 'all' || room.name === filter);
     if (!visibleRooms.length) {
-      grid.innerHTML = '<p class="room-empty">Tidak ada tipe kamar aktif untuk pilihan ini.</p>';
+      grid.innerHTML = '<p class="room-empty">No active room types are available.</p>';
       return;
     }
     grid.innerHTML = visibleRooms.map((room, index) => {
       const available = Number(room.available) || 0;
       const image = roomImages[room.name] || roomImages['Superior Double'];
+      const standardDetails = standardRoomDetails[room.name];
       const soldOut = stay && available < 1;
       return `<article class="room-card${soldOut ? ' sold-out' : ''}" data-room="${escapeHtml(room.name)}">
-        <div class="room-photo" role="img" aria-label="Kamar ${escapeHtml(room.name)}" style="background-image:url('https://images.unsplash.com/${image}?auto=format&fit=crop&w=1000&q=80')"></div>
+        <div class="room-photo" role="img" aria-label="Room ${escapeHtml(room.name)}" style="background-image:url('https://images.unsplash.com/${image}?auto=format&fit=crop&w=1000&q=80')"></div>
         <div class="room-info">
-          <h3>${escapeHtml(room.name.replace(' Double', ''))}</h3>
-          <p>${escapeHtml(room.description)}</p>
+          <h3><button type="button" class="room-title-tour" data-tour="${escapeHtml(room.name)}">${escapeHtml(standardDetails ? room.name : room.name.replace(' Double', ''))}</button></h3>
+          <p>${escapeHtml(standardDetails ? standardDetails.description : room.description)}</p>
+          ${standardDetails ? `<div class="room-features"><span>${escapeHtml(standardDetails.bed)}</span>${standardRoomInclusions.map(inclusion => `<span>${escapeHtml(inclusion)}</span>`).join('')}</div>` : ''}
           <div class="room-meta">
-            <span>Maks. ${Number(room.capacity)} tamu · ${available > 0 ? `${available} kamar tersedia` : 'Tidak tersedia'}</span>
-            <strong>${money(Number(room.rate))} <small>/ malam</small></strong>
-            <button type="button" data-book="${escapeHtml(room.name)}"${soldOut ? ' disabled' : ''}>${soldOut ? 'PENUH' : 'PILIH →'}</button>
+            <span>Up to ${Number(room.capacity)} guests · ${available > 0 ? `${available} rooms available` : 'Unavailable'}</span>
+            <strong>${money(Number(room.rate))} <small>/ night</small></strong>
+            <button type="button" class="tour-trigger" data-tour="${escapeHtml(room.name)}">VIEW TOUR →</button>
           </div>
-          ${nights > 0 ? `<p class="stay-price">${nights} malam · total ${money(Number(room.rate) * nights)} per kamar</p>` : ''}
+          ${nights > 0 ? `<p class="stay-price">${nights} night${nights === 1 ? '' : 's'} · total ${money(Number(room.rate) * nights)} per room</p>` : ''}
         </div>
       </article>`;
     }).join('');
-    grid.querySelectorAll('[data-book]').forEach(button => {
-      button.addEventListener('click', () => openBooking(button.dataset.book));
+    grid.querySelectorAll('.room-card').forEach((card, index) => {
+      card.querySelectorAll('[data-tour]').forEach(button => {
+        button.addEventListener('click', () => openRoomTour(visibleRooms[index], button));
+      });
     });
   }
 
@@ -109,12 +214,12 @@
     const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
     document.getElementById('guestCount').setCustomValidity(
       room && guestCount > Number(room.capacity) * count
-        ? `Jumlah tamu melebihi kapasitas ${count} kamar ${room.name}.`
+        ? `The number of guests exceeds the capacity of ${count} ${count === 1 ? 'room' : 'rooms'} (${room.name}).`
         : ''
     );
     document.getElementById('staySummary').textContent = nights > 0
-      ? `${nights} malam · ${count} kamar`
-      : 'Pilih tanggal menginap';
+      ? `${nights} night${nights === 1 ? '' : 's'} · ${count} ${count === 1 ? 'room' : 'rooms'}`
+      : 'Choose your dates';
     document.getElementById('stayTotal').textContent = nights > 0 && room
       ? money(nights * count * Number(room.rate))
       : '—';
@@ -152,30 +257,30 @@
     const checkOut = document.getElementById('searchCheckout').value;
     const message = document.getElementById('roomSearchMessage');
     if (nightsBetween(checkIn, checkOut) < 1) {
-      document.getElementById('searchCheckout').setCustomValidity('Check-out harus setelah check-in.');
+      document.getElementById('searchCheckout').setCustomValidity('Check-out must be after check-in.');
       document.getElementById('searchCheckout').reportValidity();
       return;
     }
     document.getElementById('searchCheckout').setCustomValidity('');
     const button = event.currentTarget.querySelector('button[type="submit"]');
     button.disabled = true;
-    button.textContent = 'MENCARI…';
+    button.textContent = 'SEARCHING…';
     try {
       await loadRooms(checkIn, checkOut);
       selectedStay = { checkIn, checkOut };
       const choice = document.getElementById('searchRoom').value;
       renderRooms(choice === 'all' ? 'all' : choice, selectedStay);
       document.querySelector('#rooms .section-head p').textContent =
-        `Pilihan untuk ${nightsBetween(checkIn, checkOut)} malam · ${checkIn} sampai ${checkOut}.`;
+        `Options for ${nightsBetween(checkIn, checkOut)} nights · ${checkIn} to ${checkOut}.`;
       if (message) message.textContent = rooms.some(room => room.available > 0)
-        ? 'Ketersediaan terbaru sudah dimuat dari server.'
-        : 'Tidak ada kamar tersedia untuk tanggal tersebut.';
+        ? 'The latest availability has been loaded.'
+        : 'No rooms are available for the selected dates.';
       document.getElementById('rooms').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
       if (message) message.textContent = error.message;
     } finally {
       button.disabled = false;
-      button.textContent = 'Cek kamar';
+      button.textContent = 'Find rooms';
     }
   });
   document.getElementById('searchRoom').addEventListener('change', () => {
@@ -206,6 +311,37 @@
   modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') modal.classList.remove('open'); });
 
+  tourCloseButton.addEventListener('click', closeRoomTour);
+  tourModal.addEventListener('click', event => {
+    if (event.target === tourModal) closeRoomTour();
+  });
+  document.getElementById('tourPrev').addEventListener('click', () => {
+    activeTourIndex = (activeTourIndex + activeTourPhotos.length - 1) % activeTourPhotos.length;
+    renderTourSlide();
+  });
+  document.getElementById('tourNext').addEventListener('click', () => {
+    activeTourIndex = (activeTourIndex + 1) % activeTourPhotos.length;
+    renderTourSlide();
+  });
+  tourBookButton.addEventListener('click', () => {
+    if (!activeTourRoom || Number(activeTourRoom.available) < 1) return;
+    const roomName = activeTourRoom.name;
+    closeRoomTour();
+    openBooking(roomName);
+  });
+  document.addEventListener('keydown', event => {
+    if (!tourModal.classList.contains('open')) return;
+    if (event.key === 'Escape') closeRoomTour();
+    if (event.key === 'ArrowLeft') {
+      activeTourIndex = (activeTourIndex + activeTourPhotos.length - 1) % activeTourPhotos.length;
+      renderTourSlide();
+    }
+    if (event.key === 'ArrowRight') {
+      activeTourIndex = (activeTourIndex + 1) % activeTourPhotos.length;
+      renderTourSlide();
+    }
+  });
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
@@ -213,13 +349,13 @@
     const checkInDate = document.getElementById('checkin').value;
     const checkOutDate = document.getElementById('checkout').value;
     if (nightsBetween(checkInDate, checkOutDate) < 1) {
-      document.getElementById('checkout').setCustomValidity('Check-out harus setelah check-in.');
+      document.getElementById('checkout').setCustomValidity('Check-out must be after check-in.');
       document.getElementById('checkout').reportValidity();
       return;
     }
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
-    button.textContent = 'MENGIRIM…';
+    button.textContent = 'SENDING…';
     notice.classList.remove('show');
     try {
       const result = await api('reservations.php', {
@@ -237,22 +373,22 @@
           website: document.getElementById('companyWebsite').value.trim()
         })
       });
-      notice.textContent = `Permintaan booking ${result.id} sudah diterima. Statusnya menunggu konfirmasi dari properti.`;
+      notice.textContent = `Your booking request ${result.id} has been received and is awaiting confirmation from the property.`;
       notice.classList.add('show');
       form.reset();
       document.getElementById('checkout').min = today;
       updateTotal();
     } catch (error) {
-      notice.textContent = error.message || 'Booking gagal dikirim. Silakan coba kembali.';
+      notice.textContent = error.message || 'Your booking request could not be sent. Please try again.';
       notice.classList.add('show');
     } finally {
       button.disabled = false;
-      button.textContent = 'Kirim permintaan';
+      button.textContent = 'Submit request';
     }
   });
 
   loadRooms().then(() => renderRooms()).catch(error => {
-    grid.innerHTML = `<p class="room-empty">${escapeHtml(error.message)} Muat ulang halaman atau hubungi properti.</p>`;
-    document.querySelector('#rooms .section-head p').textContent = 'Kamar sedang tidak dapat dimuat.';
+    grid.innerHTML = `<p class="room-empty">${escapeHtml(error.message)} Refresh the page or contact the property.</p>`;
+    document.querySelector('#rooms .section-head p').textContent = 'Rooms are currently unavailable.';
   });
 })();

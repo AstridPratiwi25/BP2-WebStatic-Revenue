@@ -6,7 +6,7 @@ try {
     require_once __DIR__ . '/../config/database.php';
 } catch (Throwable $error) {
     error_log($error->getMessage());
-    jsonResponse(503, ['error' => 'Database belum siap. Periksa konfigurasi koneksi dan migrasi.']);
+    jsonResponse(503, ['error' => 'The database is not ready. Check the connection configuration and migrations.']);
 }
 
 requireAdmin();
@@ -34,13 +34,13 @@ if ($method === 'GET') {
         jsonResponse(200, ['rooms' => $rooms, 'roomTypes' => $types, 'settings' => $settings]);
     } catch (Throwable $error) {
         error_log($error->getMessage());
-        jsonResponse(500, ['error' => 'Data operasional belum dapat dimuat.']);
+        jsonResponse(500, ['error' => 'Operational data could not be loaded.']);
     }
 }
 
 if ($method !== 'PATCH' && $method !== 'POST') {
     header('Allow: GET, PATCH, POST');
-    jsonResponse(405, ['error' => 'Metode tidak didukung.']);
+    jsonResponse(405, ['error' => 'This method is not supported.']);
 }
 requireCsrf();
 $input = requestJson();
@@ -53,7 +53,7 @@ try {
         $commission = filter_var($input['commission'] ?? null, FILTER_VALIDATE_FLOAT);
         if ($name === '' || mb_strlen($name) > 150 || $tax === false || $tax < 0 || $tax > 100
             || $commission === false || $commission < 0 || $commission > 100) {
-            jsonResponse(422, ['error' => 'Periksa nama properti, pajak, dan komisi.']);
+            jsonResponse(422, ['error' => 'Check the property name, tax, and commission.']);
         }
         $statement = $pdo->prepare(
             'INSERT INTO hotel_settings (id, property_name, tax_percent, ota_commission_percent)
@@ -74,7 +74,7 @@ try {
         $validHousekeeping = ['Clean', 'Needs cleaning', 'In progress', 'Inspection'];
         if ($number === '' || !in_array($operational, $validOperational, true)
             || !in_array($housekeeping, $validHousekeeping, true) || mb_strlen($note) > 500) {
-            jsonResponse(422, ['error' => 'Status atau catatan kamar tidak valid.']);
+            jsonResponse(422, ['error' => 'The room status or note is invalid.']);
         }
         $pdo->beginTransaction();
         $update = $pdo->prepare(
@@ -86,7 +86,7 @@ try {
             $exists->execute([$number]);
             if (!$exists->fetchColumn()) {
                 $pdo->rollBack();
-                jsonResponse(404, ['error' => 'Nomor kamar tidak ditemukan.']);
+                jsonResponse(404, ['error' => 'The room number was not found.']);
             }
         }
         $roomType = $pdo->prepare('SELECT room_type FROM hotel_rooms WHERE room_number = ?');
@@ -106,7 +106,7 @@ try {
         $number = trim((string) ($input['roomNumber'] ?? ''));
         $type = trim((string) ($input['roomType'] ?? ''));
         if (!preg_match('/^[A-Za-z0-9-]{1,20}$/', $number) || $type === '') {
-            jsonResponse(422, ['error' => 'Nomor kamar atau tipe kamar tidak valid.']);
+            jsonResponse(422, ['error' => 'The room number or room type is invalid.']);
         }
         $pdo->beginTransaction();
         $typeQuery = $pdo->prepare('SELECT max_guests FROM room_types WHERE room_type = ? AND is_active = 1 FOR UPDATE');
@@ -114,7 +114,7 @@ try {
         $roomType = $typeQuery->fetch();
         if (!$roomType) {
             $pdo->rollBack();
-            jsonResponse(422, ['error' => 'Pilih tipe kamar yang aktif.']);
+            jsonResponse(422, ['error' => 'Choose an active room type.']);
         }
         $insert = $pdo->prepare(
             'INSERT INTO hotel_rooms (room_number, room_type, capacity) VALUES (?, ?, ?)'
@@ -130,16 +130,16 @@ try {
         jsonResponse(201, ['created' => true]);
     }
 
-    jsonResponse(422, ['error' => 'Aksi operasional tidak dikenal.']);
+    jsonResponse(422, ['error' => 'The operational action is not recognized.']);
 } catch (PDOException $error) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     if ($error->getCode() === '23000') {
-        jsonResponse(409, ['error' => 'Nomor kamar sudah digunakan atau data terkait tidak valid.']);
+        jsonResponse(409, ['error' => 'The room number is already in use or the related data is invalid.']);
     }
     error_log($error->getMessage());
-    jsonResponse(500, ['error' => 'Perubahan operasional gagal disimpan.']);
+    jsonResponse(500, ['error' => 'Operational changes could not be saved.']);
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log($error->getMessage());
-    jsonResponse(500, ['error' => 'Perubahan operasional gagal disimpan.']);
+    jsonResponse(500, ['error' => 'Operational changes could not be saved.']);
 }

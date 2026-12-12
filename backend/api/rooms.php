@@ -6,7 +6,7 @@ try {
     require_once __DIR__ . '/../config/database.php';
 } catch (Throwable $error) {
     error_log($error->getMessage());
-    jsonResponse(503, ['error' => 'Database belum siap. Periksa konfigurasi koneksi dan migrasi.']);
+    jsonResponse(503, ['error' => 'The database is not ready. Check the connection configuration and migrations.']);
 }
 
 function validStayDate(string $value): ?DateTimeImmutable
@@ -27,7 +27,7 @@ if ($method === 'GET') {
     $checkIn = $hasDates ? validStayDate($checkInRaw) : null;
     $checkOut = $hasDates ? validStayDate($checkOutRaw) : null;
     if ($hasDates && (!$checkIn || !$checkOut || $checkOut <= $checkIn)) {
-        jsonResponse(422, ['error' => 'Tanggal check-in dan check-out tidak valid.']);
+        jsonResponse(422, ['error' => 'The check-in and check-out dates are invalid.']);
     }
 
     try {
@@ -69,7 +69,7 @@ if ($method === 'GET') {
         jsonResponse(200, ['rooms' => $rooms]);
     } catch (Throwable $error) {
         error_log($error->getMessage());
-        jsonResponse(500, ['error' => 'Informasi kamar belum dapat dimuat.']);
+        jsonResponse(500, ['error' => 'Room information could not be loaded.']);
     }
 }
 
@@ -83,7 +83,7 @@ if ($method === 'PATCH') {
     $active = filter_var($input['active'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     if ($name === '' || $rate === false || $rate < 0 || $rate > 100000000
         || $capacity === false || $capacity < 1 || $capacity > 20 || $active === null) {
-        jsonResponse(422, ['error' => 'Periksa kembali tarif, kapasitas, dan status kamar.']);
+        jsonResponse(422, ['error' => 'Check the room rate, capacity, and status.']);
     }
     try {
         $update = $pdo->prepare(
@@ -93,14 +93,14 @@ if ($method === 'PATCH') {
         if ($update->rowCount() === 0) {
             $exists = $pdo->prepare('SELECT 1 FROM room_types WHERE room_type = ?');
             $exists->execute([$name]);
-            if (!$exists->fetchColumn()) jsonResponse(404, ['error' => 'Tipe kamar tidak ditemukan.']);
+            if (!$exists->fetchColumn()) jsonResponse(404, ['error' => 'The room type was not found.']);
         }
         jsonResponse(200, ['updated' => true]);
     } catch (Throwable $error) {
         error_log($error->getMessage());
-        jsonResponse(500, ['error' => 'Pengaturan kamar gagal disimpan.']);
+        jsonResponse(500, ['error' => 'Room settings could not be saved.']);
     }
 }
 
 header('Allow: GET, PATCH');
-jsonResponse(405, ['error' => 'Metode tidak didukung.']);
+jsonResponse(405, ['error' => 'This method is not supported.']);

@@ -19,6 +19,12 @@
     }
   };
   const standardRoomInclusions = ['Mini living area', 'Breakfast for 2'];
+  const roomDescriptions = {
+    'Superior Double': 'Comfortable room with a queen bed.',
+    'Deluxe Double': 'A more spacious room with extra comforts.',
+    'Executive Double': 'Extra comfort with more room to unwind.',
+    'Junior Suite Double': 'A suite with a separate seating area and a king bed.'
+  };
   const standardRoomTourPhotos = {
     'Standard Twin': [
       { image: roomImages['Standard Twin'], caption: 'Two separate single beds · Twin' },
@@ -133,9 +139,10 @@
     tourTitle.textContent = room.name;
     tourMeta.replaceChildren();
     const standardDetails = standardRoomDetails[room.name];
+    const availableCount = Number(room.available);
     [
-      `Up to ${Number(room.capacity)} guests`,
-      Number(room.available) > 0 ? `${Number(room.available)} rooms available` : 'Fully booked',
+      `Up to ${Number(room.capacity)} ${Number(room.capacity) === 1 ? 'guest' : 'guests'}`,
+      availableCount > 0 ? `${availableCount} ${availableCount === 1 ? 'room' : 'rooms'} available` : 'Fully booked',
       `${money(Number(room.rate))} / night`,
       ...(standardDetails ? [standardDetails.bed, ...standardRoomInclusions] : [])
     ].forEach(detail => {
@@ -170,15 +177,16 @@
       const available = Number(room.available) || 0;
       const image = roomImages[room.name] || roomImages['Superior Double'];
       const standardDetails = standardRoomDetails[room.name];
+      const availableLabel = available === 1 ? '1 room available' : `${available} rooms available`;
       const soldOut = stay && available < 1;
       return `<article class="room-card${soldOut ? ' sold-out' : ''}" data-room="${escapeHtml(room.name)}">
         <div class="room-photo" role="img" aria-label="Room ${escapeHtml(room.name)}" style="background-image:url('https://images.unsplash.com/${image}?auto=format&fit=crop&w=1000&q=80')"></div>
         <div class="room-info">
           <h3><button type="button" class="room-title-tour" data-tour="${escapeHtml(room.name)}">${escapeHtml(standardDetails ? room.name : room.name.replace(' Double', ''))}</button></h3>
-          <p>${escapeHtml(standardDetails ? standardDetails.description : room.description)}</p>
+          <p>${escapeHtml(standardDetails ? standardDetails.description : roomDescriptions[room.name] || room.description)}</p>
           ${standardDetails ? `<div class="room-features"><span>${escapeHtml(standardDetails.bed)}</span>${standardRoomInclusions.map(inclusion => `<span>${escapeHtml(inclusion)}</span>`).join('')}</div>` : ''}
           <div class="room-meta">
-            <span>Up to ${Number(room.capacity)} guests · ${available > 0 ? `${available} rooms available` : 'Unavailable'}</span>
+            <span>Up to ${Number(room.capacity)} ${Number(room.capacity) === 1 ? 'guest' : 'guests'} · ${available > 0 ? availableLabel : 'Unavailable'}</span>
             <strong>${money(Number(room.rate))} <small>/ night</small></strong>
             <button type="button" class="tour-trigger" data-tour="${escapeHtml(room.name)}">VIEW TOUR →</button>
           </div>
@@ -271,7 +279,7 @@
       const choice = document.getElementById('searchRoom').value;
       renderRooms(choice === 'all' ? 'all' : choice, selectedStay);
       document.querySelector('#rooms .section-head p').textContent =
-        `Options for ${nightsBetween(checkIn, checkOut)} nights · ${checkIn} to ${checkOut}.`;
+        `Options for ${nightsBetween(checkIn, checkOut)} night${nightsBetween(checkIn, checkOut) === 1 ? '' : 's'} · ${checkIn} to ${checkOut}.`;
       if (message) message.textContent = rooms.some(room => room.available > 0)
         ? 'The latest availability has been loaded.'
         : 'No rooms are available for the selected dates.';

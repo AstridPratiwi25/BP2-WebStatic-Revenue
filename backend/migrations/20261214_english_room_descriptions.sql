@@ -3,7 +3,7 @@ SET description = CASE room_type
     WHEN 'Standard Twin' THEN 'Modern Balinese-style room with natural wood accents, a mini living area, two separate single beds, and breakfast for two.'
     WHEN 'Standard Double' THEN 'Modern Balinese-style room with natural wood accents, a mini living area, one large bed, and breakfast for two.'
     WHEN 'Superior Double' THEN 'Comfortable room with a queen bed.'
-    WHEN 'Deluxe Double' THEN 'A more spacious room with extra comforts.'
+    WHEN 'Deluxe Double' THEN 'A private two-bedroom villa with a king bedroom, a twin bedroom, a comfortable living area, a private pool, tropical garden views, and breakfast for four.'
     WHEN 'Executive Double' THEN 'Extra comfort with more room to unwind.'
     WHEN 'Junior Suite Double' THEN 'A suite with a separate seating area and a king bed.'
     ELSE description

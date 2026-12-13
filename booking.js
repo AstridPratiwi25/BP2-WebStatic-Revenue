@@ -4,9 +4,12 @@
     'Standard Twin': 'assets/standard-twin-room.png',
     'Standard Double': 'assets/standard-double-room.jpg',
     'Superior Double': 'assets/superior-room.png',
-    'Deluxe Double': 'photo-1616594039964-ae9021a400a0',
+    'Deluxe Double': 'assets/deluxe-2-bedroom-king-room.png',
     'Executive Double': 'photo-1618221195710-dd6b41faaea6',
     'Junior Suite Double': 'photo-1618221195710-dd6b41faaea6'
+  };
+  const roomDisplayNames = {
+    'Deluxe Double': 'Deluxe 2 Bedroom'
   };
   const standardRoomDetails = {
     'Standard Twin': {
@@ -28,7 +31,7 @@
   ];
   const roomDescriptions = {
     'Superior Double': 'A comfortable room featuring a king bed, private balcony, and serene tropical garden views. Designed with warm natural wood accents and modern Bali-inspired details for a relaxing stay.',
-    'Deluxe Double': 'A more spacious room with extra comforts.',
+    'Deluxe Double': 'A private two-bedroom villa with a king bedroom, a twin bedroom, a comfortable living area, and a private pool with tropical garden views.',
     'Executive Double': 'Extra comfort with more room to unwind.',
     'Junior Suite Double': 'A suite with a separate seating area and a king bed.'
   };
@@ -44,6 +47,18 @@
       'Rain Shower',
       'Private Bathroom',
       'Breakfast for 2'
+    ],
+    'Deluxe Double': [
+      '2 Bedrooms',
+      '1 King Bed & 2 Single Beds',
+      'Living Area',
+      'Private Pool',
+      'Tropical Garden View',
+      'Bathtub & Rain Shower',
+      'Private Terrace',
+      'Smart TV',
+      'Coffee & Tea Maker',
+      'Breakfast for 4'
     ]
   };
   const roomTourPhotos = {
@@ -62,6 +77,13 @@
       { image: 'assets/superior-living-room.png', caption: 'Tropical-inspired private living room' },
       { image: 'assets/superior-balcony.png', caption: 'Private balcony with tropical garden views' },
       { image: 'assets/superior-bathroom.png', caption: 'Tropical-inspired private bathroom' }
+    ],
+    'Deluxe Double': [
+      { image: roomImages['Deluxe Double'], caption: 'Deluxe villa bedroom with a king bed' },
+      { image: 'assets/deluxe-2-bedroom-twin-room.png', caption: 'Second bedroom with twin beds' },
+      { image: 'assets/deluxe-2-bedroom-living-area.png', caption: 'Comfortable living area' },
+      { image: 'assets/deluxe-2-bedroom-bathroom.png', caption: 'Private bathroom with bathtub and rain shower' },
+      { image: 'assets/deluxe-2-bedroom-pool-terrace.png', caption: 'Private pool and terrace with tropical garden views' }
     ]
   };
   const tourPhotos = [
@@ -107,6 +129,7 @@
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+  const displayRoomName = name => roomDisplayNames[name] || name;
   const imageUrl = (image, width, quality) => image.startsWith('photo-')
     ? `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=${quality}`
     : image;
@@ -133,12 +156,12 @@
 
   function populateRoomSelect(selected = '') {
     roomSelect.innerHTML = rooms.map(room =>
-      `<option value="${escapeHtml(room.name)}"${room.name === selected ? ' selected' : ''}>${escapeHtml(room.name)}</option>`
+      `<option value="${escapeHtml(room.name)}"${room.name === selected ? ' selected' : ''}>${escapeHtml(displayRoomName(room.name))}</option>`
     ).join('');
     const searchSelect = document.getElementById('searchRoom');
     const previous = searchSelect.value;
     searchSelect.innerHTML = '<option value="all">All room types</option>' + rooms.map(room =>
-      `<option value="${escapeHtml(room.name)}">${escapeHtml(room.name)}</option>`
+      `<option value="${escapeHtml(room.name)}">${escapeHtml(displayRoomName(room.name))}</option>`
     ).join('');
     if (rooms.some(room => room.name === previous)) searchSelect.value = previous;
     else searchSelect.value = 'all';
@@ -149,7 +172,7 @@
     const slide = activeTourPhotos[activeTourIndex];
     tourImage.src = imageUrl(slide.image, 1400, 82);
     tourImage.style.objectPosition = slide.objectPosition || 'center';
-    tourImage.alt = `Illustrative interior for ${activeTourRoom.name}`;
+    tourImage.alt = `Illustrative interior for ${displayRoomName(activeTourRoom.name)}`;
     tourCaption.textContent = slide.caption;
     tourCount.textContent = `${activeTourIndex + 1} / ${activeTourPhotos.length}`;
     tourDots.replaceChildren();
@@ -176,7 +199,7 @@
     ];
     activeTourIndex = 0;
     tourTrigger = trigger;
-    tourTitle.textContent = room.name;
+    tourTitle.textContent = displayRoomName(room.name);
     tourMeta.replaceChildren();
     const standardDetails = standardRoomDetails[room.name];
     const features = standardDetails
@@ -228,7 +251,7 @@
       return `<article class="room-card${soldOut ? ' sold-out' : ''}" data-room="${escapeHtml(room.name)}">
         <div class="room-photo" role="img" aria-label="Room ${escapeHtml(room.name)}" style="background-image:url('${imageUrl(image, 1000, 80)}')"></div>
         <div class="room-info">
-          <h3><button type="button" class="room-title-tour" data-tour="${escapeHtml(room.name)}">${escapeHtml(standardDetails ? room.name : room.name.replace(' Double', ''))}</button></h3>
+          <h3><button type="button" class="room-title-tour" data-tour="${escapeHtml(room.name)}">${escapeHtml(roomDisplayNames[room.name] || (standardDetails ? room.name : room.name.replace(' Double', '')))}</button></h3>
           <p>${escapeHtml(standardDetails ? standardDetails.description : roomDescriptions[room.name] || room.description)}</p>
           ${features.length ? `<div class="room-features">${features.map(feature => `<span>${escapeHtml(feature)}</span>`).join('')}</div>` : ''}
           <div class="room-meta">

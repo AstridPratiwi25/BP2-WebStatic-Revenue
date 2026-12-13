@@ -54,7 +54,7 @@ INSERT INTO room_types (room_type, description, max_guests, base_rate, inventory
     ('Standard Twin', 'Modern Balinese-style room with natural wood accents, a mini living area, two separate single beds, and breakfast for two.', 2, 900000, 1, TRUE),
     ('Standard Double', 'Modern Balinese-style room with natural wood accents, a mini living area, one large bed, and breakfast for two.', 2, 900000, 1, TRUE),
     ('Superior Double', 'Comfortable room with a queen bed.', 2, 1200000, 1, TRUE),
-    ('Deluxe Double', 'A more spacious room with extra comforts.', 2, 1600000, 1, TRUE),
+    ('Deluxe Double', 'A private two-bedroom villa with a king bedroom, a twin bedroom, a comfortable living area, a private pool, tropical garden views, and breakfast for four.', 4, 1600000, 1, TRUE),
     ('Executive Double', 'Extra comfort with more room to unwind.', 3, 2000000, 1, TRUE),
     ('Junior Suite Double', 'A suite with a separate seating area and a king bed.', 3, 2500000, 1, TRUE)
 ON DUPLICATE KEY UPDATE room_type = VALUES(room_type);
@@ -75,7 +75,7 @@ INSERT INTO hotel_rooms (room_number, room_type, capacity, operational_status) V
     ('101', 'Standard Twin', 2, 'Active'),
     ('102', 'Standard Double', 2, 'Active'),
     ('201', 'Superior Double', 2, 'Active'),
-    ('202', 'Deluxe Double', 2, 'Active'),
+    ('202', 'Deluxe Double', 4, 'Active'),
     ('301', 'Executive Double', 3, 'Active'),
     ('302', 'Junior Suite Double', 3, 'Active')
 ON DUPLICATE KEY UPDATE room_number = VALUES(room_number);

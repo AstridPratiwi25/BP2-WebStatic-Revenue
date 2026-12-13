@@ -41,7 +41,7 @@ INSERT INTO room_types (room_type, description, max_guests, base_rate, inventory
     ('Standard Twin', 'Kamar praktis dan nyaman dengan dua tempat tidur single.', 2, 900000, 1, TRUE),
     ('Standard Double', 'Kamar hangat dengan satu tempat tidur double.', 2, 1000000, 1, TRUE),
     ('Superior Double', 'Ruang nyaman dengan tempat tidur queen.', 2, 1200000, 1, TRUE),
-    ('Deluxe Double', 'Kamar lebih lapang dengan kenyamanan ekstra.', 2, 1600000, 1, TRUE),
+    ('Deluxe Double', 'Vila pribadi dua kamar tidur dengan satu tempat tidur king, dua tempat tidur single, area duduk, kolam renang pribadi, dan sarapan untuk empat orang.', 4, 1600000, 1, TRUE),
     ('Executive Double', 'Kenyamanan ekstra dan ruang lebih lega.', 3, 2000000, 1, TRUE),
     ('Junior Suite Double', 'Suite dengan area duduk dan tempat tidur king.', 3, 2500000, 1, TRUE)
 ON DUPLICATE KEY UPDATE room_type = VALUES(room_type);
@@ -62,7 +62,7 @@ INSERT INTO hotel_rooms (room_number, room_type, capacity, operational_status) V
     ('101', 'Standard Twin', 2, 'Active'),
     ('102', 'Standard Double', 2, 'Active'),
     ('201', 'Superior Double', 2, 'Active'),
-    ('202', 'Deluxe Double', 2, 'Active'),
+    ('202', 'Deluxe Double', 4, 'Active'),
     ('301', 'Executive Double', 3, 'Active'),
     ('302', 'Junior Suite Double', 3, 'Active')
 ON DUPLICATE KEY UPDATE room_number = VALUES(room_number);

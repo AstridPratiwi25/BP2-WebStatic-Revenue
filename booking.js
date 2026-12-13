@@ -6,11 +6,12 @@
     'Superior Double': 'assets/superior-room.png',
     'Deluxe Double': 'assets/deluxe-2-bedroom-king-room.png',
     'Executive Double': 'assets/executive-2-bedroom-master.png',
-    'Junior Suite Double': 'photo-1618221195710-dd6b41faaea6'
+    'Junior Suite Double': 'assets/junior-suite-3-bedroom-master.png'
   };
   const roomDisplayNames = {
     'Deluxe Double': 'Deluxe 2 Bedroom',
-    'Executive Double': 'Executive 2 Bedroom'
+    'Executive Double': 'Executive 2 Bedroom',
+    'Junior Suite Double': 'Junior Suite 3 Bedroom'
   };
   const standardRoomDetails = {
     'Standard Twin': {
@@ -34,7 +35,7 @@
     'Superior Double': 'A comfortable room featuring a king bed, private balcony, and serene tropical garden views. Designed with warm natural wood accents and modern Bali-inspired details for a relaxing stay.',
     'Deluxe Double': 'A private two-bedroom villa with a king bedroom, a twin bedroom, a comfortable living area, and a private pool with tropical garden views.',
     'Executive Double': 'A spacious two-bedroom villa with a king-bed master bedroom, a second bedroom with three single beds, a generous living area, dining space, and a fully equipped mini kitchen, complemented by a private pool and tropical garden views.',
-    'Junior Suite Double': 'A suite with a separate seating area and a king bed.'
+    'Junior Suite Double': 'A premium three-bedroom villa with a king-bed master room, a twin bedroom, and a bunk bedroom. Enjoy an expansive living area, dining space, a fully equipped mini kitchen, a private billiard room, laundry and ironing rooms, plus a private pool and tropical garden views.'
   };
   const roomFacilities = {
     'Superior Double': [
@@ -75,6 +76,20 @@
       'Microwave',
       'Coffee & Tea Maker',
       'Breakfast for 5'
+    ],
+    'Junior Suite Double': [
+      '3 Bedrooms',
+      '1 King Bed, 2 Single Beds & 1 Bunk Bed',
+      'Expansive Living Area',
+      'Dining Room (6-8 Seats)',
+      'Mini Kitchen (Full Pantry)',
+      'Private Billiard Room',
+      'Laundry Room (Washer & Dryer)',
+      'Ironing Room (Iron & Board)',
+      'Private Swimming Pool',
+      'Bathtub & Rain Shower',
+      'Smart TV (Each Bedroom)',
+      'Breakfast for Up to 6'
     ]
   };
   const roomTourPhotos = {
@@ -108,6 +123,19 @@
       { image: 'assets/executive-2-bedroom-dining-kitchen.png', caption: 'Dining area and mini kitchen' },
       { image: 'assets/executive-2-bedroom-bathroom.png', caption: 'Private bathroom with bathtub and rain shower' },
       { image: 'assets/executive-2-bedroom-pool-terrace.png', caption: 'Private pool and terrace' }
+    ],
+    'Junior Suite Double': [
+      { image: roomImages['Junior Suite Double'], caption: 'Master bedroom with a king bed' },
+      { image: 'assets/junior-suite-3-bedroom-twin-room.png', caption: 'Second bedroom with two single beds' },
+      { image: 'assets/junior-suite-3-bedroom-bunk-room.png', caption: 'Third bedroom with a bunk bed' },
+      { image: 'assets/junior-suite-3-bedroom-living-area.png', caption: 'Expansive living room' },
+      { image: 'assets/junior-suite-3-bedroom-dining-kitchen.png', caption: 'Dining area and mini kitchen' },
+      { image: 'assets/junior-suite-3-bedroom-billiard-room.png', caption: 'Private billiard room' },
+      { image: 'assets/junior-suite-3-bedroom-laundry-room.png', caption: 'Laundry room with washer and dryer' },
+      { image: 'assets/junior-suite-3-bedroom-ironing-room.png', caption: 'Dedicated ironing room' },
+      { image: 'assets/junior-suite-3-bedroom-pool-terrace.png', caption: 'Private swimming pool and terrace' },
+      { image: 'assets/junior-suite-3-bedroom-master-bathroom.png', caption: 'Master bathroom with bathtub and rain shower' },
+      { image: 'assets/junior-suite-3-bedroom-secondary-bathroom.png', caption: 'Secondary bathroom with rain shower' }
     ]
   };
   const tourPhotos = [

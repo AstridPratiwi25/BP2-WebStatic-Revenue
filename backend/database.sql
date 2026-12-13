@@ -56,7 +56,7 @@ INSERT INTO room_types (room_type, description, max_guests, base_rate, inventory
     ('Superior Double', 'Comfortable room with a queen bed.', 2, 1200000, 1, TRUE),
     ('Deluxe Double', 'A private two-bedroom villa with a king bedroom, a twin bedroom, a comfortable living area, a private pool, tropical garden views, and breakfast for four.', 4, 1600000, 1, TRUE),
     ('Executive Double', 'A spacious two-bedroom villa with a king-bed master bedroom, a second bedroom with three single beds, a generous living area, dining space, a fully equipped mini kitchen, a private pool, tropical garden views, and breakfast for five.', 5, 2000000, 1, TRUE),
-    ('Junior Suite Double', 'A suite with a separate seating area and a king bed.', 3, 2500000, 1, TRUE)
+    ('Junior Suite Double', 'A premium three-bedroom villa with a king-bed master room, a twin bedroom, a bunk bedroom, an expansive living area, dining space, a full mini kitchen, a private billiard room, laundry and ironing rooms, a private pool, tropical garden views, and breakfast for up to six.', 6, 2500000, 1, TRUE)
 ON DUPLICATE KEY UPDATE room_type = VALUES(room_type);
 
 CREATE TABLE IF NOT EXISTS hotel_rooms (
@@ -77,7 +77,7 @@ INSERT INTO hotel_rooms (room_number, room_type, capacity, operational_status) V
     ('201', 'Superior Double', 2, 'Active'),
     ('202', 'Deluxe Double', 4, 'Active'),
     ('301', 'Executive Double', 5, 'Active'),
-    ('302', 'Junior Suite Double', 3, 'Active')
+    ('302', 'Junior Suite Double', 6, 'Active')
 ON DUPLICATE KEY UPDATE room_number = VALUES(room_number);
 
 CREATE TABLE IF NOT EXISTS hotel_settings (

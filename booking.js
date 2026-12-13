@@ -5,11 +5,12 @@
     'Standard Double': 'assets/standard-double-room.jpg',
     'Superior Double': 'assets/superior-room.png',
     'Deluxe Double': 'assets/deluxe-2-bedroom-king-room.png',
-    'Executive Double': 'photo-1618221195710-dd6b41faaea6',
+    'Executive Double': 'assets/executive-2-bedroom-master.png',
     'Junior Suite Double': 'photo-1618221195710-dd6b41faaea6'
   };
   const roomDisplayNames = {
-    'Deluxe Double': 'Deluxe 2 Bedroom'
+    'Deluxe Double': 'Deluxe 2 Bedroom',
+    'Executive Double': 'Executive 2 Bedroom'
   };
   const standardRoomDetails = {
     'Standard Twin': {
@@ -32,7 +33,7 @@
   const roomDescriptions = {
     'Superior Double': 'A comfortable room featuring a king bed, private balcony, and serene tropical garden views. Designed with warm natural wood accents and modern Bali-inspired details for a relaxing stay.',
     'Deluxe Double': 'A private two-bedroom villa with a king bedroom, a twin bedroom, a comfortable living area, and a private pool with tropical garden views.',
-    'Executive Double': 'Extra comfort with more room to unwind.',
+    'Executive Double': 'A spacious two-bedroom villa with a king-bed master bedroom, a second bedroom with three single beds, a generous living area, dining space, and a fully equipped mini kitchen, complemented by a private pool and tropical garden views.',
     'Junior Suite Double': 'A suite with a separate seating area and a king bed.'
   };
   const roomFacilities = {
@@ -59,6 +60,21 @@
       'Smart TV',
       'Coffee & Tea Maker',
       'Breakfast for 4'
+    ],
+    'Executive Double': [
+      '2 Bedrooms',
+      '1 King Bed & 3 Single Beds',
+      'Spacious Living Area',
+      'Dining Room (6 Seats)',
+      'Mini Kitchen (Pantry)',
+      'Private Pool',
+      'Private Terrace with Sun Loungers',
+      'Bathtub & Rain Shower',
+      'Smart TV',
+      'Refrigerator',
+      'Microwave',
+      'Coffee & Tea Maker',
+      'Breakfast for 5'
     ]
   };
   const roomTourPhotos = {
@@ -84,6 +100,14 @@
       { image: 'assets/deluxe-2-bedroom-living-area.png', caption: 'Comfortable living area' },
       { image: 'assets/deluxe-2-bedroom-bathroom.png', caption: 'Private bathroom with bathtub and rain shower' },
       { image: 'assets/deluxe-2-bedroom-pool-terrace.png', caption: 'Private pool and terrace with tropical garden views' }
+    ],
+    'Executive Double': [
+      { image: roomImages['Executive Double'], caption: 'Master bedroom with a king bed' },
+      { image: 'assets/executive-2-bedroom-triple-single.png', caption: 'Second bedroom with three single beds' },
+      { image: 'assets/executive-2-bedroom-living-area.png', caption: 'Spacious living room' },
+      { image: 'assets/executive-2-bedroom-dining-kitchen.png', caption: 'Dining area and mini kitchen' },
+      { image: 'assets/executive-2-bedroom-bathroom.png', caption: 'Private bathroom with bathtub and rain shower' },
+      { image: 'assets/executive-2-bedroom-pool-terrace.png', caption: 'Private pool and terrace' }
     ]
   };
   const tourPhotos = [

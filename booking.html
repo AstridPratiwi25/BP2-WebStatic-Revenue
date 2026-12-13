@@ -28,6 +28,16 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
     .room-title-tour{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.room-title-tour:hover{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
     .room-features{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 16px}.room-features span{padding:5px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--forest);font-size:10px;font-weight:600}
+    .tour-modal{padding:20px}
+    .tour-card{grid-template-rows:minmax(0,1fr);height:min(760px,calc(100vh - 40px));max-height:calc(100vh - 40px)}
+    .tour-stage{min-height:0}
+    .tour-content{min-height:0;justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain}
+    @media(max-width:760px){
+      .tour-modal{padding:12px}
+      .tour-card{grid-template-rows:minmax(200px,38vh) minmax(0,1fr);height:calc(100vh - 24px);max-height:calc(100vh - 24px);overflow:hidden}
+      .tour-stage{min-height:0}
+      .tour-content{padding:25px}
+    }
   </style>
 </head>
 <body>
@@ -37,7 +47,7 @@
     <section class="hero" id="home"><div class="wrap hero-content"><div class="eyebrow">A private sanctuary</div><h1>Find the pause<br>you've been seeking.</h1><p>A place to breathe, rest, and savor the moment. Welcome to Villa &amp; Sanctuary by Astrid.</p><a class="button light" href="#booking">Plan your stay <span aria-hidden="true">↗</span></a></div></section>
     <div class="wrap booking-wrap" id="booking"><form class="booking-bar" id="searchForm"><div class="field"><label for="searchRoom">Room type</label><select id="searchRoom"><option value="all">All room types</option></select></div><div class="field"><label for="searchGuests">Guests</label><select id="searchGuests"><option>2 guests</option><option>1 guest</option><option>3 guests</option><option>4 guests</option></select></div><div class="field"><label for="searchCheckin">Check-in</label><input id="searchCheckin" type="date" required></div><div class="field"><label for="searchCheckout">Check-out</label><input id="searchCheckout" type="date" required></div><button class="button" type="submit">Find rooms</button></form><p class="search-status" id="roomSearchMessage" role="status" aria-live="polite"></p></div>
     <section class="intro"><div class="wrap"><div class="eyebrow">Welcome</div><h2>Your retreat from the everyday.</h2><p>Enjoy a tranquil setting, warm hospitality, and thoughtful comforts. Every detail is designed to make your stay memorable.</p></div></section>
-    <section class="rooms" id="rooms"><div class="wrap"><div class="section-head"><div class="eyebrow">Rooms &amp; suites</div><h2>A place to unwind</h2><p>Find the room that fits your journey.</p></div><div class="room-grid">
+    <section class="rooms" id="rooms"><div class="wrap"><div class="section-head"><div class="eyebrow">Rooms &amp; Villas</div><h2>A place to unwind</h2><p>Find the room that fits your journey.</p></div><div class="room-grid">
       <article class="room-card" data-room="Superior Double"><div class="room-photo" role="img" aria-label="Superior Double room"></div><div class="room-info"><h3>Superior Double</h3><p>A comfortable room with a queen bed for a relaxing getaway.</p><div class="room-meta"><span>2 guests · 1 queen bed</span><strong>IDR 1,200,000 <small>/ night</small></strong><button data-book="Superior Double">SELECT →</button></div></div></article>
       <article class="room-card" data-room="Deluxe Double"><div class="room-photo" role="img" aria-label="Deluxe Double room"></div><div class="room-info"><h3>Deluxe Double</h3><p>A more spacious room to unwind, with extra comforts.</p><div class="room-meta"><span>2 guests · 1 king bed</span><strong>IDR 1,600,000 <small>/ night</small></strong><button data-book="Deluxe Double">SELECT →</button></div></div></article>
       <article class="room-card" data-room="Junior Suite Double"><div class="room-photo" role="img" aria-label="Junior Suite Double"></div><div class="room-info"><h3>Junior Suite</h3><p>A special suite with a separate seating area for an elevated stay.</p><div class="room-meta"><span>2 guests · 1 king bed</span><strong>IDR 2,500,000 <small>/ night</small></strong><button data-book="Junior Suite Double">SELECT →</button></div></div></article>

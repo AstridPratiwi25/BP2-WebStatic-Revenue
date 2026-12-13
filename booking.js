@@ -1,9 +1,9 @@
 (() => {
   const endpoint = 'backend/api';
   const roomImages = {
-    'Standard Twin': 'photo-1776500587913-6e55907a738e',
-    'Standard Double': 'photo-1776500587875-8a0653e9c10e',
-    'Superior Double': 'photo-1611892440504-42a792e24d32',
+    'Standard Twin': 'assets/standard-twin-room.png',
+    'Standard Double': 'assets/standard-double-room.jpg',
+    'Superior Double': 'assets/superior-room.png',
     'Deluxe Double': 'photo-1616594039964-ae9021a400a0',
     'Executive Double': 'photo-1618221195710-dd6b41faaea6',
     'Junior Suite Double': 'photo-1618221195710-dd6b41faaea6'
@@ -11,28 +11,57 @@
   const standardRoomDetails = {
     'Standard Twin': {
       description: 'Modern Bali-inspired interiors with natural wood accents, tropical details, and a mini living area.',
-      bed: '2 separate single beds'
+      bed: '2 Single Beds'
     },
     'Standard Double': {
       description: 'Modern Bali-inspired interiors with natural wood accents, tropical details, and a mini living area.',
-      bed: '1 large bed'
+      bed: '1 King Bed'
     }
   };
-  const standardRoomInclusions = ['Mini living area', 'Breakfast for 2'];
+  const standardRoomInclusions = [
+    'Mini Living Area',
+    'Smart TV',
+    'Work Desk',
+    'Rain Shower',
+    'Private Bathroom',
+    'Breakfast for 2'
+  ];
   const roomDescriptions = {
-    'Superior Double': 'Comfortable room with a queen bed.',
+    'Superior Double': 'A comfortable room featuring a king bed, private balcony, and serene tropical garden views. Designed with warm natural wood accents and modern Bali-inspired details for a relaxing stay.',
     'Deluxe Double': 'A more spacious room with extra comforts.',
     'Executive Double': 'Extra comfort with more room to unwind.',
     'Junior Suite Double': 'A suite with a separate seating area and a king bed.'
   };
-  const standardRoomTourPhotos = {
+  const roomFacilities = {
+    'Superior Double': [
+      '1 King Bed',
+      'Mini Living Room',
+      'Private Balcony',
+      'Garden View',
+      'Smart TV',
+      'Work Desk',
+      'Coffee & Tea Maker',
+      'Rain Shower',
+      'Private Bathroom',
+      'Breakfast for 2'
+    ]
+  };
+  const roomTourPhotos = {
     'Standard Twin': [
-      { image: roomImages['Standard Twin'], caption: 'Two separate single beds · Twin' },
-      { image: 'photo-1776500588044-e42853f74ae4', caption: 'Tropical-inspired mini living area' }
+      { image: roomImages['Standard Twin'], caption: 'Twin beds with tropical seating and work desk' },
+      { image: 'assets/mini-living-room-blue-chair.jpg', caption: 'Tropical-inspired mini living area' },
+      { image: 'assets/private-bathroom-two-white-towels.png', caption: 'Private bathroom with two white towels' }
     ],
     'Standard Double': [
       { image: roomImages['Standard Double'], caption: 'One large bed · Double' },
-      { image: 'photo-1776500588044-e42853f74ae4', caption: 'Tropical-inspired mini living area' }
+      { image: 'assets/mini-living-room-blue-chair.jpg', caption: 'Tropical-inspired mini living area' },
+      { image: 'assets/private-bathroom-two-white-towels.png', caption: 'Private bathroom with two white towels' }
+    ],
+    'Superior Double': [
+      { image: roomImages['Superior Double'], caption: 'Superior room with a king bed and garden view' },
+      { image: 'assets/superior-living-room.png', caption: 'Tropical-inspired private living room' },
+      { image: 'assets/superior-balcony.png', caption: 'Private balcony with tropical garden views' },
+      { image: 'assets/superior-bathroom.png', caption: 'Tropical-inspired private bathroom' }
     ]
   };
   const tourPhotos = [
@@ -78,6 +107,9 @@
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+  const imageUrl = (image, width, quality) => image.startsWith('photo-')
+    ? `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=${quality}`
+    : image;
 
   async function api(path, options = {}) {
     const response = await fetch(`${endpoint}/${path}`, {
@@ -86,7 +118,15 @@
       cache: 'no-store',
       headers: { Accept: 'application/json', ...(options.headers || {}) }
     });
-    const result = await response.json().catch(() => ({}));
+    let result;
+    try {
+      result = await response.json();
+    } catch (error) {
+      if (response.ok) {
+        throw new Error('The room service returned an invalid response. Run this site through PHP/Apache instead of VS Code Live Server.');
+      }
+      throw new Error('Your request could not be processed.');
+    }
     if (!response.ok) throw new Error(result.error || 'Your request could not be processed.');
     return result;
   }
@@ -107,7 +147,7 @@
   function renderTourSlide() {
     if (!activeTourRoom) return;
     const slide = activeTourPhotos[activeTourIndex];
-    tourImage.src = `https://images.unsplash.com/${slide.image}?auto=format&fit=crop&w=1400&q=82`;
+    tourImage.src = imageUrl(slide.image, 1400, 82);
     tourImage.style.objectPosition = slide.objectPosition || 'center';
     tourImage.alt = `Illustrative interior for ${activeTourRoom.name}`;
     tourCaption.textContent = slide.caption;
@@ -130,7 +170,7 @@
   function openRoomTour(room, trigger) {
     activeTourRoom = room;
     const primaryImage = roomImages[room.name] || tourPhotos[0].image;
-    activeTourPhotos = standardRoomTourPhotos[room.name] || [
+    activeTourPhotos = roomTourPhotos[room.name] || [
       { image: primaryImage, caption: 'Selected room inspiration' },
       ...tourPhotos.filter(photo => photo.image !== primaryImage).slice(0, 2)
     ];
@@ -139,12 +179,15 @@
     tourTitle.textContent = room.name;
     tourMeta.replaceChildren();
     const standardDetails = standardRoomDetails[room.name];
+    const features = standardDetails
+      ? [standardDetails.bed, ...standardRoomInclusions]
+      : roomFacilities[room.name] || [];
     const availableCount = Number(room.available);
     [
       `Up to ${Number(room.capacity)} ${Number(room.capacity) === 1 ? 'guest' : 'guests'}`,
       availableCount > 0 ? `${availableCount} ${availableCount === 1 ? 'room' : 'rooms'} available` : 'Fully booked',
       `${money(Number(room.rate))} / night`,
-      ...(standardDetails ? [standardDetails.bed, ...standardRoomInclusions] : [])
+      ...features
     ].forEach(detail => {
       const item = document.createElement('span');
       item.textContent = detail;
@@ -177,14 +220,17 @@
       const available = Number(room.available) || 0;
       const image = roomImages[room.name] || roomImages['Superior Double'];
       const standardDetails = standardRoomDetails[room.name];
+      const features = standardDetails
+        ? [standardDetails.bed, ...standardRoomInclusions]
+        : roomFacilities[room.name] || [];
       const availableLabel = available === 1 ? '1 room available' : `${available} rooms available`;
       const soldOut = stay && available < 1;
       return `<article class="room-card${soldOut ? ' sold-out' : ''}" data-room="${escapeHtml(room.name)}">
-        <div class="room-photo" role="img" aria-label="Room ${escapeHtml(room.name)}" style="background-image:url('https://images.unsplash.com/${image}?auto=format&fit=crop&w=1000&q=80')"></div>
+        <div class="room-photo" role="img" aria-label="Room ${escapeHtml(room.name)}" style="background-image:url('${imageUrl(image, 1000, 80)}')"></div>
         <div class="room-info">
           <h3><button type="button" class="room-title-tour" data-tour="${escapeHtml(room.name)}">${escapeHtml(standardDetails ? room.name : room.name.replace(' Double', ''))}</button></h3>
           <p>${escapeHtml(standardDetails ? standardDetails.description : roomDescriptions[room.name] || room.description)}</p>
-          ${standardDetails ? `<div class="room-features"><span>${escapeHtml(standardDetails.bed)}</span>${standardRoomInclusions.map(inclusion => `<span>${escapeHtml(inclusion)}</span>`).join('')}</div>` : ''}
+          ${features.length ? `<div class="room-features">${features.map(feature => `<span>${escapeHtml(feature)}</span>`).join('')}</div>` : ''}
           <div class="room-meta">
             <span>Up to ${Number(room.capacity)} ${Number(room.capacity) === 1 ? 'guest' : 'guests'} · ${available > 0 ? availableLabel : 'Unavailable'}</span>
             <strong>${money(Number(room.rate))} <small>/ night</small></strong>
@@ -208,7 +254,10 @@
       query.set('check_out', checkOut);
     }
     const result = await api(`rooms.php${query.size ? `?${query}` : ''}`);
-    rooms = result.rooms || [];
+    if (!Array.isArray(result.rooms)) {
+      throw new Error('The room service response did not contain a room list.');
+    }
+    rooms = result.rooms;
     populateRoomSelect(roomSelect.value);
     return rooms;
   }

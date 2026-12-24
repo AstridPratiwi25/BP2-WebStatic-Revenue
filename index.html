@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Villa & Sanctuary by Astrid - Revenue Management Dashboard</title>
+    <title>INNSERA | Hospitality Management Platform</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -15,9 +15,9 @@
 
     <div id="adminGate" class="admin-gate" role="dialog" aria-modal="true" aria-labelledby="adminGateTitle">
         <div class="admin-gate-card">
-            <div class="text-gold small fw-bold text-uppercase mb-2">Villa &amp; Sanctuary</div>
+            <div class="innsera-wordmark mb-2"><span class="brand-mark">I</span><span>INNSERA</span></div><div class="brand-kicker">HOSPITALITY TECHNOLOGY</div>
             <h1 id="adminGateTitle">Login Dashboard</h1>
-            <p class="text-muted">Sign in to manage reservations and guest information.</p>
+            <p class="text-muted">A clearer view of your property operations.</p>
             <form id="adminLoginForm" class="admin-login-form">
                 <label for="adminUsername">Username</label>
                 <input id="adminUsername" name="username" autocomplete="username" required maxlength="64">
@@ -36,8 +36,8 @@
     <nav id="sidebar" class="bg-dark text-white p-3 sidebar">
         <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
             <div class="brand-title">
-                <h5 class="text-white mb-0">Villa & Sanctuary</h5>
-                <span class="text-gold">by Astrid</span>
+                <div class="innsera-wordmark"><span class="brand-mark">I</span><span>INNSERA</span></div>
+                <span class="brand-subtitle">HOSPITALITY TECHNOLOGY</span>
             </div>
             <button id="closeSidebarBtn" class="btn text-white d-md-none">&times;</button>
         </div>
@@ -46,78 +46,112 @@
 
         <ul class="nav nav-pills flex-column mb-auto">
             <li class="nav-item" data-target="overviewSection" data-title="Dashboard">
-                <a href="#" class="nav-link active">📊 Dashboard</a>
+                <a href="#" class="nav-link active">Dashboard</a>
             </li>
 
-            <li class="nav-group-label">FRONT DESK</li>
+            <li class="nav-group-label">GUEST SERVICES</li>
             <li class="nav-item" data-target="reservationsSection" data-title="Reservations">
-                <a href="#" class="nav-link">📋 Reservations</a>
+                <a href="#" class="nav-link">Reservations</a>
             </li>
             <li class="nav-item" data-target="calendarSection" data-title="Calendar / Room Planner">
-                <a href="#" class="nav-link">🗓 Calendar / Room Planner</a>
+                <a href="#" class="nav-link">Calendar & Room Planner</a>
             </li>
             <li class="nav-item" data-target="checkInOutSection" data-title="Check-in & Check-out">
-                <a href="#" class="nav-link">🛎 Check-in & Check-out</a>
+                <a href="#" class="nav-link">Check-in & Check-out</a>
             </li>
             <li class="nav-item" data-target="guestDirectorySection" data-title="Guest Directory">
-                <a href="#" class="nav-link">👤 Guest Directory</a>
+                <a href="#" class="nav-link">Guest Directory</a>
             </li>
 
-            <li class="nav-group-label">HOTEL OPERATIONS</li>
+            <li class="nav-group-label">PROPERTY OPERATIONS</li>
             <li class="nav-item" data-target="housekeepingSection" data-title="Housekeeping">
-                <a href="#" class="nav-link">🧹 Housekeeping</a>
+                <a href="#" class="nav-link">Housekeeping</a>
             </li>
             <li class="nav-item" data-target="roomsInventorySection" data-title="Rooms & Inventory">
-                <a href="#" class="nav-link">🛏 Rooms & Inventory</a>
+                <a href="#" class="nav-link">Rooms & Inventory</a>
             </li>
 
             <li class="nav-group-label">REVENUE & DISTRIBUTION</li>
             <li class="nav-item" data-target="ratesRevenueSection" data-title="Rates & Revenue">
-                <a href="#" class="nav-link">💹 Rates & Revenue</a>
+                <a href="#" class="nav-link">Rates & Revenue</a>
             </li>
             <li class="nav-item" data-target="roomAnalyticsSection" data-title="Room Analytics">
-                <a href="#" class="nav-link">📈 Room Analytics</a>
+                <a href="#" class="nav-link">Room Analytics</a>
             </li>
             <li class="nav-item" data-target="otaBreakdownSection" data-title="Channel Performance">
-                <a href="#" class="nav-link">🌐 Channel Performance</a>
+                <a href="#" class="nav-link">Channel Performance</a>
             </li>
             <li class="nav-item" data-target="channelManagerSection" data-title="Channel Manager">
-                <a href="#" class="nav-link">🔄 Channel Manager</a>
+                <a href="#" class="nav-link">Channel Manager</a>
             </li>
 
             <li class="nav-group-label">FINANCE & ADMIN</li>
             <li class="nav-item" data-target="financeSection" data-title="Finance">
-                <a href="#" class="nav-link">💳 Finance</a>
+                <a href="#" class="nav-link">Finance</a>
             </li>
             <li class="nav-item" data-target="reportsSection" data-title="Reports">
-                <a href="#" class="nav-link">📑 Reports</a>
+                <a href="#" class="nav-link">Reports</a>
             </li>
             <li class="nav-item" data-target="settingsSection" data-title="Settings">
-                <a href="#" class="nav-link">⚙️ Settings</a>
+                <a href="#" class="nav-link">Settings</a>
             </li>
         </ul>
     </nav>
 
     <!-- Main Content -->
     <div class="main-content p-4">
-        <!-- Header Topbar -->
-        <header class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-            <div class="d-flex align-items-center gap-3">
-                <button id="mobileToggleBtn" class="btn btn-outline-dark d-md-none">☰ Menu</button>
-                <div>
-                    <h2 id="pageTitle" class="h4 mb-0 fw-bold">Dashboard</h2>
-                    <small class="text-muted">Villa & Sanctuary by Astrid • Hotel Management</small>
+        <!-- INNSERA application header -->
+        <header class="app-header mb-4">
+            <div class="header-leading">
+                <button id="mobileToggleBtn" class="btn btn-outline-dark d-md-none mobile-menu">Menu</button>
+                <div class="page-heading">
+                    <div class="eyebrow">PROPERTY OPERATIONS</div>
+                    <h2 id="pageTitle">Dashboard</h2>
+                    <p>Performance overview and daily activity</p>
                 </div>
             </div>
-            <button id="btnRefresh" class="btn btn-primary shadow-sm">🔄 Refresh Reservations</button>
-            <button id="btnAdminLogout" class="btn btn-outline-secondary shadow-sm">Sign Out</button>
+            <div class="header-actions">
+                <div class="property-context">
+                    <span class="property-context-label">CURRENT PROPERTY</span>
+                    <strong>Villa &amp; Sanctuary</strong>
+                </div>
+                <button id="btnRefresh" class="btn btn-primary">Refresh data</button>
+                <button id="btnAdminLogout" class="btn btn-outline-secondary">Sign out</button>
+            </div>
         </header>
 
-        
-<!-- Global Dashboard Filters -->
+        <!-- Global Dashboard Filters -->
+        <!-- Top Metrics Cards -->
+        <div id="dashboardMetrics" class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card card-body border-0 shadow-sm">
+                    <small class="text-muted font-weight-bold">Total Revenue</small>
+                    <h4 id="totalRevenue" class="text-success fw-bold mb-0">IDR 0</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-body border-0 shadow-sm">
+                    <small class="text-muted font-weight-bold">Total Room Nights</small>
+                    <h4 id="roomNights" class="text-dark fw-bold mb-0">0 Room Nights</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-body border-0 shadow-sm">
+                    <small class="text-muted font-weight-bold">ADR (Average Daily Rate)</small>
+                    <h4 id="adrValue" class="text-info fw-bold mb-0">IDR 0</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-body border-0 shadow-sm">
+                    <small class="text-muted font-weight-bold">Top Channel</small>
+                    <h4 id="topChannel" class="text-warning fw-bold mb-0">-</h4>
+                </div>
+            </div>
+        </div>
+
 <div id="dashboardFilters" class="card shadow-sm border-0 mb-4">
     <div class="card-body">
-        <h6 class="fw-bold mb-3">Dashboard Filters</h6>
+        <div class="section-heading-row"><div><div class="eyebrow">REPORTING CONTROLS</div><h6 class="fw-bold mb-0">Refine performance view</h6></div></div>
 
         <div class="row g-3">
             <div class="col-md-3">
@@ -184,34 +218,6 @@
     </div>
 </div>
 
-
-        <!-- Top Metrics Cards -->
-        <div id="dashboardMetrics" class="row g-3 mb-4">
-            <div class="col-md-3">
-                <div class="card card-body border-0 shadow-sm">
-                    <small class="text-muted font-weight-bold">Total Revenue</small>
-                    <h4 id="totalRevenue" class="text-success fw-bold mb-0">IDR 0</h4>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card card-body border-0 shadow-sm">
-                    <small class="text-muted font-weight-bold">Total Room Nights</small>
-                    <h4 id="roomNights" class="text-dark fw-bold mb-0">0 Room Nights</h4>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card card-body border-0 shadow-sm">
-                    <small class="text-muted font-weight-bold">ADR (Average Daily Rate)</small>
-                    <h4 id="adrValue" class="text-info fw-bold mb-0">IDR 0</h4>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card card-body border-0 shadow-sm">
-                    <small class="text-muted font-weight-bold">Top Channel</small>
-                    <h4 id="topChannel" class="text-warning fw-bold mb-0">-</h4>
-                </div>
-            </div>
-        </div>
 
         <!-- 1. OVERVIEW SECTION -->
         <section id="overviewSection" class="content-section">
